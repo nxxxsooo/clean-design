@@ -17,7 +17,7 @@ test('isolates a browser test and handles a frame, route fallback, and download'
       return;
     }
     response.writeHead(200, { 'content-type': 'text/html' });
-    response.end('<iframe id="unused" hidden></iframe><iframe id="active" src="/frame"></iframe><a href="/report">Download report</a>');
+    response.end('<iframe id="unused" hidden></iframe><iframe id="active" src="/frame"></iframe><div contenteditable id="title">Original title</div><a href="/report">Download report</a>');
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -38,6 +38,8 @@ test('isolates a browser test and handles a frame, route fallback, and download'
         await page.goto('/');
         await expect(page.frameLocator('#unused:visible, #active:visible').getByRole('heading', { name: 'Mocked frame heading' }))
           .toBeVisible();
+        await page.locator('#title').press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
+        expect(await page.evaluate(() => getSelection()?.toString())).toBe('Original title');
         let upload: string | null = null;
         await page.route('**/upload', async (route) => {
           upload = route.request().postData();

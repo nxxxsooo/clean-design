@@ -169,8 +169,6 @@ export class LocatorScope {
 }
 
 export class Locator extends LocatorScope {
-  private uploadCount = 0;
-
   get description() { return JSON.stringify(this.plan); }
   filter({ has, hasText }: Filter) {
     return this.query({ kind: 'filter', has: has?.plan, match: hasText === undefined ? undefined : matcher(hasText) });
@@ -313,7 +311,7 @@ export class Locator extends LocatorScope {
     let file: string;
     if (typeof input === 'string') file = resolve(input);
     else {
-      const dir = join(this.uploadDir, `${crypto.randomUUID()}-${++this.uploadCount}`);
+      const dir = join(this.uploadDir, crypto.randomUUID());
       await mkdir(dir, { recursive: true });
       file = join(dir, input.name);
       await writeFile(file, input.buffer);
@@ -325,12 +323,12 @@ export class Locator extends LocatorScope {
 export async function pressKey(page: ChromePage, chord: string) {
   const keys = chord.split('+');
   const last = keys.pop() as KeyInput;
+  const selectionModifier = process.platform === 'darwin' ? 'Meta' : 'Control';
+  const selectAll = last.toLowerCase() === 'a' && keys.length === 1 && keys[0] === selectionModifier;
   for (const key of keys) await page.keyboard.down(key as KeyInput);
   try {
-    await page.keyboard.press(last);
+    await page.keyboard.press(last, selectAll ? { commands: ['selectAll'] } : {});
   } finally {
     for (const key of keys.reverse()) await page.keyboard.up(key as KeyInput);
   }
 }
-
-export { visible };
