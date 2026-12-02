@@ -30,6 +30,9 @@ test('isolates a browser test and handles a frame, route fallback, and download'
     try {
       const page = await newTestPage(browser, baseURL);
       try {
+        const report = await page.request.get('/report');
+        expect(await report.text()).toBe('{}');
+        expect(await report.json()).toEqual({});
         await page.route('**/frame', (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Mocked frame heading</h1>' }));
         await page.route('**/frame', (route) => route.fallback());
         await page.goto('/');

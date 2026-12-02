@@ -111,6 +111,10 @@ function visible(element: Element) {
   return rect.width > 0 && rect.height > 0 && visibility !== 'hidden' && visibility !== 'collapse';
 }
 
+function isStaleTarget(error: unknown) {
+  return error instanceof Error && /Node is detached|detached Frame|Execution context was destroyed|Cannot find context with specified id/.test(error.message);
+}
+
 export class LocatorScope {
   constructor(
     readonly chrome: ChromePage,
@@ -175,18 +179,23 @@ export class Locator extends LocatorScope {
   }
 
   async withElementOrNull<T>(read: (el: ElementHandle<Element>) => Promise<T>): Promise<T | null> {
-    const frame = await this.targetFrame();
-    if (!frame) return null;
-    const handle = await frame.evaluateHandle(`(() => {
-      const results = (${queryDom.toString()})(${JSON.stringify(this.plan)});
-      if (results.length > 1) throw new Error("Locator matched " + results.length + " elements");
-      return results[0] ?? null;
-    })()`);
-    const el = handle.asElement();
     try {
-      return el ? await read(el as ElementHandle<Element>) : null;
-    } finally {
-      await handle.dispose();
+      const frame = await this.targetFrame();
+      if (!frame) return null;
+      const handle = await frame.evaluateHandle(`(() => {
+        const results = (${queryDom.toString()})(${JSON.stringify(this.plan)});
+        if (results.length > 1) throw new Error("Locator matched " + results.length + " elements");
+        return results[0] ?? null;
+      })()`);
+      const el = handle.asElement();
+      try {
+        return el ? await read(el as ElementHandle<Element>) : null;
+      } finally {
+        await handle.dispose();
+      }
+    } catch (error) {
+      if (isStaleTarget(error)) return null;
+      throw error;
     }
   }
   async isVisible(_options?: At) { return (await this.withElementOrNull((el) => el.evaluate(visible))) ?? false; }

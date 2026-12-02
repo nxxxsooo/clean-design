@@ -47,13 +47,15 @@ export class Response {
 }
 
 class HttpResult {
+  private bytes?: Promise<Buffer>;
+
   constructor(readonly raw: globalThis.Response) {}
   status() { return this.raw.status; }
   ok() { return this.raw.ok; }
   headers() { return Object.fromEntries(this.raw.headers); }
-  text() { return this.raw.text(); }
-  json() { return this.raw.json(); }
-  async body() { return Buffer.from(await this.raw.arrayBuffer()); }
+  async text() { return (await this.body()).toString('utf8'); }
+  async json(): Promise<any> { return JSON.parse(await this.text()); }
+  body() { return this.bytes ??= this.raw.arrayBuffer().then((bytes) => Buffer.from(bytes)); }
 }
 
 type HttpOptions = WaitOptions & {
