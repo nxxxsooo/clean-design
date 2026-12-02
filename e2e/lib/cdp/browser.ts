@@ -166,6 +166,13 @@ function matchesUrl(pattern: RequestMatcher, url: string): boolean {
 type RouteHandler = (route: Route) => void | Promise<void>;
 type Download = { suggestedFilename(): string };
 
+function armed<T>(promise: Promise<T>): Promise<T> {
+  // Tests typically start a waiter before the triggering action. If the
+  // action fails, fixture teardown must not report a second, unhandled error.
+  void promise.catch(() => {});
+  return promise;
+}
+
 function waitForBrowserEvent<T>(
   register: (listener: (value: T) => void) => void,
   unregister: (listener: (value: T) => void) => void,
@@ -198,10 +205,10 @@ export class Page extends LocatorScope {
     readonly baseURL: string,
     readonly browserContext: BrowserContext,
     readonly client: CDPSession,
-    uploadDir: string,
+    private readonly downloadDir: string,
     private viewport: Viewport,
   ) {
-    super(chrome, async () => chrome.mainFrame(), [], uploadDir);
+    super(chrome, async () => chrome.mainFrame());
     this.request = new HttpClient(baseURL);
     chrome.on('request', (request) => {
       if (!this.interception || request.isInterceptResolutionHandled()) return;
@@ -307,15 +314,15 @@ export class Page extends LocatorScope {
     }
   }
   async unrouteAll(_options?: { behavior: 'ignoreErrors' }) { this.routes.length = 0; }
-  async waitForRequest(predicate: string | RegExp | ((request: Request) => boolean), options?: WaitOptions) {
-    const request = await this.chrome.waitForRequest((request) =>
-      typeof predicate === 'function' ? predicate(new Request(request)) : matchesUrl(predicate, request.url()), options);
-    return readRequest(request);
+  waitForRequest(predicate: string | RegExp | ((request: Request) => boolean), options?: WaitOptions) {
+    return armed(this.chrome.waitForRequest((request) =>
+      typeof predicate === 'function' ? predicate(new Request(request)) : matchesUrl(predicate, request.url()), options)
+      .then(readRequest));
   }
-  async waitForResponse(predicate: string | RegExp | ((response: Response) => boolean), options?: WaitOptions) {
-    const response = await this.chrome.waitForResponse((response) =>
-      typeof predicate === 'function' ? predicate(new Response(response)) : matchesUrl(predicate, response.url()), options);
-    return new Response(response);
+  waitForResponse(predicate: string | RegExp | ((response: Response) => boolean), options?: WaitOptions) {
+    return armed(this.chrome.waitForResponse((response) =>
+      typeof predicate === 'function' ? predicate(new Response(response)) : matchesUrl(predicate, response.url()), options)
+      .then((response) => new Response(response)));
   }
   on(event: 'request', handler: (request: Request) => void): void;
   on(event: 'dialog', handler: (dialog: import('puppeteer-core').Dialog) => void): void;
@@ -338,20 +345,20 @@ export class Page extends LocatorScope {
   waitForEvent(event: 'download', options?: WaitOptions): Promise<Download>;
   waitForEvent(event: 'popup', options?: WaitOptions): Promise<ChromePage | null>;
   waitForEvent(event: 'download' | 'popup', { timeout = 30_000 }: WaitOptions = {}) {
-    if (event === 'popup') return waitForBrowserEvent<ChromePage | null>(
+    if (event === 'popup') return armed(waitForBrowserEvent<ChromePage | null>(
       (listener) => this.chrome.on('popup', listener), (listener) => this.chrome.off('popup', listener), timeout, event,
-    );
-    return waitForBrowserEvent<{ suggestedFilename: string }>(
+    ));
+    return armed(waitForBrowserEvent<{ suggestedFilename: string }>(
       (listener) => this.client.on('Page.downloadWillBegin', listener),
       (listener) => this.client.off('Page.downloadWillBegin', listener), timeout, event,
-    ).then((download) => ({ suggestedFilename: () => download.suggestedFilename }));
+    ).then((download) => ({ suggestedFilename: () => download.suggestedFilename })));
   }
   async close() {
     try {
       await this.browserContext.close();
     } finally {
       // Chrome can finish renaming a download as its context closes.
-      await rm(this.uploadDir, { recursive: true, force: true, maxRetries: 5 });
+      await rm(this.downloadDir, { recursive: true, force: true, maxRetries: 5 });
     }
   }
 }

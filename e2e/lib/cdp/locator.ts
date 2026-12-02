@@ -1,5 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { ElementHandle, Frame, KeyInput, Page as ChromePage } from 'puppeteer-core';
 
@@ -40,7 +39,7 @@ export async function poll<T>(
 
 // Runs in the current frame. Keep the query plan serializable so that chained
 // selectors and filters resolve together in one DOM snapshot.
-function queryDom(plan: Query[]): Element[] {
+function queryDom(plan: Query[], isVisible: (element: Element) => boolean): Element[] {
   const dom = (globalThis as unknown as { TestingLibraryDom: typeof import('@testing-library/dom') }).TestingLibraryDom;
   const normalize = (value: string) => value.replace(/\s+/g, ' ').trim();
   const matches = (actual: string, expected: Match, exact = false) => {
@@ -77,11 +76,7 @@ function queryDom(plan: Query[]): Element[] {
             if (selector.includes(':visible')) {
               return selector.split(',').flatMap((part) => {
                 const matches = Array.from(node.querySelectorAll(part.replace(':visible', '')));
-                return part.includes(':visible') ? matches.filter((element) => {
-                  const rect = element.getBoundingClientRect();
-                  const visibility = getComputedStyle(element).visibility;
-                  return rect.width > 0 && rect.height > 0 && visibility !== 'hidden' && visibility !== 'collapse';
-                }) : matches;
+                return part.includes(':visible') ? matches.filter(isVisible) : matches;
               });
             }
             const text = selector.match(/^(.*):text-is\((["'])(.*?)\2\)$/);
@@ -115,10 +110,24 @@ function queryDom(plan: Query[]): Element[] {
   return search(plan, document);
 }
 
-function visible(element: Element) {
+function visible(element: Element): boolean {
+  const style = getComputedStyle(element);
+  if (style.display === 'contents') {
+    return Array.from(element.childNodes).some((node) => {
+      if (node instanceof Element) return visible(node);
+      if (node.nodeType !== Node.TEXT_NODE || style.visibility !== 'visible') return false;
+      const range = document.createRange();
+      range.selectNode(node);
+      const rect = range.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    });
+  }
   const rect = element.getBoundingClientRect();
-  const visibility = getComputedStyle(element).visibility;
-  return rect.width > 0 && rect.height > 0 && visibility !== 'hidden' && visibility !== 'collapse';
+  return rect.width > 0 && rect.height > 0 && style.visibility === 'visible';
+}
+
+function queryExpression(plan: Query[]) {
+  return `(${queryDom})(${JSON.stringify(plan)}, (${visible}))`;
 }
 
 function isStaleTarget(error: unknown) {
@@ -130,11 +139,10 @@ export class LocatorScope {
     readonly chrome: ChromePage,
     readonly targetFrame: () => Promise<Frame | null>,
     readonly plan: Query[] = [],
-    readonly uploadDir: string,
   ) {}
 
   protected query(query: Query) {
-    return new Locator(this.chrome, this.targetFrame, [...this.plan, query], this.uploadDir);
+    return new Locator(this.chrome, this.targetFrame, [...this.plan, query]);
   }
 
   locator(css: string, options?: Filter) {
@@ -178,12 +186,12 @@ export class Locator extends LocatorScope {
   nth(at: number) { return this.query({ kind: 'index', at }); }
   or(other: Locator) { return this.query({ kind: 'union', has: other.plan }); }
   contentFrame() {
-    return new LocatorScope(this.chrome, async () => this.withElementOrNull((el) => el.contentFrame()), [], this.uploadDir);
+    return new LocatorScope(this.chrome, async () => this.withElementOrNull((el) => el.contentFrame()));
   }
   async count(): Promise<number> {
     const frame = await this.targetFrame();
     if (!frame) return 0;
-    return frame.evaluate(`(${queryDom.toString()})(${JSON.stringify(this.plan)}).length`) as Promise<number>;
+    return frame.evaluate(`${queryExpression(this.plan)}.length`) as Promise<number>;
   }
 
   async withElementOrNull<T>(read: (el: ElementHandle<Element>) => Promise<T>): Promise<T | null> {
@@ -191,7 +199,7 @@ export class Locator extends LocatorScope {
       const frame = await this.targetFrame();
       if (!frame) return null;
       const handle = await frame.evaluateHandle(`(() => {
-        const results = (${queryDom.toString()})(${JSON.stringify(this.plan)});
+        const results = ${queryExpression(this.plan)};
         if (results.length > 1) throw new Error("Locator matched " + results.length + " elements");
         return results[0] ?? null;
       })()`);
@@ -287,7 +295,7 @@ export class Locator extends LocatorScope {
   async evaluateAll<T>(fn: (elements: HTMLElement[]) => T): Promise<T> {
     const frame = await this.targetFrame();
     if (!frame) return fn([]);
-    return frame.evaluate(`(${fn})(${`(${queryDom})(${JSON.stringify(this.plan)})`})`) as Promise<T>;
+    return frame.evaluate(`(${fn})(${queryExpression(this.plan)})`) as Promise<T>;
   }
   async dispatchEvent(type: string, props: MouseEventInit = {}) {
     await this.evaluate((el, { type, props }) => {
@@ -308,15 +316,19 @@ export class Locator extends LocatorScope {
   async getAttribute(name: string) { return this.evaluate((el, attribute) => el.getAttribute(attribute), name); }
   async selectOption(value: string) { return this.act((el) => el.select(value)); }
   async setInputFiles(input: string | { name: string; mimeType: string; buffer: Buffer }) {
-    let file: string;
-    if (typeof input === 'string') file = resolve(input);
-    else {
-      const dir = join(this.uploadDir, crypto.randomUUID());
-      await mkdir(dir, { recursive: true });
-      file = join(dir, input.name);
-      await writeFile(file, input.buffer);
+    if (typeof input === 'string') {
+      await this.act((el) => (el as ElementHandle<HTMLInputElement>).uploadFile(resolve(input)));
+      return;
     }
-    await this.act((el) => (el as ElementHandle<HTMLInputElement>).uploadFile(file));
+    const { name, mimeType, buffer } = input;
+    await this.evaluate((element: HTMLInputElement, file) => {
+      const bytes = Uint8Array.from(atob(file.base64), (character) => character.charCodeAt(0));
+      const files = new DataTransfer();
+      files.items.add(new File([bytes], file.name, { type: file.mimeType }));
+      element.files = files.files;
+      element.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      element.dispatchEvent(new Event('change', { bubbles: true }));
+    }, { name, mimeType, base64: buffer.toString('base64') });
   }
 }
 

@@ -17,7 +17,12 @@ test('isolates a browser test and handles a frame, route fallback, and download'
       return;
     }
     response.writeHead(200, { 'content-type': 'text/html' });
-    response.end('<iframe id="unused" hidden></iframe><iframe id="active" src="/frame"></iframe><div contenteditable id="title">Original title</div><a href="/report">Download report</a>');
+    response.end(`<iframe id="unused" hidden></iframe><iframe id="active" src="/frame"></iframe>
+      <div contenteditable id="title">Original title</div>
+      <input type="file" id="file" hidden><div id="attached" style="display: contents"></div>
+      <script>document.querySelector('#file').onchange = ({ target }) => {
+        document.querySelector('#attached').textContent = target.files[0].name;
+      };</script><a href="/report">Download report</a>`);
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -40,6 +45,9 @@ test('isolates a browser test and handles a frame, route fallback, and download'
           .toBeVisible();
         await page.locator('#title').press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
         expect(await page.evaluate(() => getSelection()?.toString())).toBe('Original title');
+        await page.locator('#file').setInputFiles({ name: 'input.fig', mimeType: 'application/octet-stream', buffer: Buffer.from('fixture') });
+        await expect(page.locator('#attached')).toBeVisible();
+        await expect(page.locator('#attached')).toHaveText('input.fig');
         let upload: string | null = null;
         await page.route('**/upload', async (route) => {
           upload = route.request().postData();

@@ -58,7 +58,7 @@ test.beforeEach(async ({ page }) => {
         apiKey: '',
         baseUrl: 'https://api.anthropic.com',
         model: 'claude-sonnet-4-5',
-        agentId: 'mock',
+        agentId: 'codex',
         skillId: null,
         designSystemId: null,
         onboardingCompleted: true,
@@ -76,7 +76,7 @@ test.beforeEach(async ({ page }) => {
       json: {
         config: {
           onboardingCompleted: true,
-          agentId: 'mock',
+          agentId: 'codex',
           skillId: null,
           designSystemId: null,
           agentModels: {},
@@ -564,7 +564,7 @@ test('[P0] sending preview comments opens the refreshed follow-up artifact', { t
 async function routeMockAgents(page: Page) {
   await routeAgents(page, [
     {
-      id: 'mock',
+      id: 'codex',
       name: 'Mock Agent',
       bin: 'mock-agent',
       available: true,

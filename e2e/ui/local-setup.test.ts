@@ -28,7 +28,7 @@ test('[P0] @critical first local setup selects an allowlisted CLI and persists i
   await dialog.getByRole('combobox', { name: 'Model', exact: true }).click();
   await page
     .getByTestId('settings-agent-model-popover-codex')
-    .getByRole('option', { name: /GPT 5\.5/i })
+    .getByRole('option', { name: 'GPT 5.6 Sol' })
     .click();
 
   await expect.poll(() => readStoredConfig(page)).toMatchObject({
@@ -45,7 +45,7 @@ test('[P0] @critical first local setup selects an allowlisted CLI and persists i
   const reopened = await openSettingsDialog(page);
   await reopened.getByRole('tab', { name: LOCAL_CLI_LABEL }).click();
   await reopened.getByTestId('settings-agent-select-codex').click();
-  await expect(reopened.getByRole('combobox', { name: 'Model', exact: true })).toContainText(/GPT 5\.5/i);
+  await expect(reopened.getByRole('combobox', { name: 'Model', exact: true })).toContainText('GPT 5.6 Sol');
 });
 
 test('[P1] first BYOK setup discovers models, tests the provider, and persists selection', { timeout: T.xlong }, async ({ page }) => {
