@@ -19,6 +19,7 @@ test('isolates a browser test and handles a frame, route fallback, and download'
     response.writeHead(200, { 'content-type': 'text/html' });
     response.end(`<iframe id="unused" hidden></iframe><iframe id="active" src="/frame"></iframe>
       <div contenteditable id="title">Original title</div>
+      <span class="badge">Shipped</span><span class="badge">Interrupted</span>
       <input type="file" id="file" hidden><div id="attached" style="display: contents"></div>
       <script>document.querySelector('#file').onchange = ({ target }) => {
         document.querySelector('#attached').textContent = target.files[0].name;
@@ -43,6 +44,8 @@ test('isolates a browser test and handles a frame, route fallback, and download'
         await page.goto('/');
         await expect(page.frameLocator('#unused:visible, #active:visible').getByRole('heading', { name: 'Mocked frame heading' }))
           .toBeVisible();
+        await page.waitForSelector('.badge');
+        await expect(page.locator('.badge').getByText('Shipped', { exact: true })).toBeVisible();
         await page.locator('#title').press(process.platform === 'darwin' ? 'Meta+A' : 'Control+A');
         expect(await page.evaluate(() => getSelection()?.toString())).toBe('Original title');
         await page.locator('#file').setInputFiles({ name: 'input.fig', mimeType: 'application/octet-stream', buffer: Buffer.from('fixture') });

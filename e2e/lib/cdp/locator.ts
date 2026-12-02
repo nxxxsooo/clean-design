@@ -91,9 +91,12 @@ function queryDom(plan: Query[], isVisible: (element: Element) => boolean): Elem
               name: match, hidden: query.hidden, level: query.level, selected: query.selected,
             } as import('@testing-library/dom').ByRoleOptions);
           case 'text': {
-            const matching = Array.from(node.querySelectorAll('*')).filter((el) =>
+            const descendants = Array.from(node.querySelectorAll('*'));
+            if (node instanceof Element) descendants.unshift(node);
+            const matching = descendants.filter((el) =>
               !el.matches('script, style, noscript') && match!(el.textContent ?? ''));
-            return matching.filter((el) => !Array.from(el.children).some((child) => matching.includes(child)));
+            const matchingSet = new Set(matching);
+            return matching.filter((el) => !Array.from(el.children).some((child) => matchingSet.has(child)));
           }
           case 'label': return dom.queryAllByLabelText(container, match!);
           case 'placeholder': return dom.queryAllByPlaceholderText(container, match!);
@@ -249,7 +252,14 @@ export class Locator extends LocatorScope {
         });
         if (!receivesClick) return false;
       }
-      await el.click({ count: clickCount });
+      try {
+        await el.click({ count: clickCount });
+      } catch (error) {
+        // A layout change can remove the clickable box between hit-testing
+        // and Puppeteer obtaining its click point. No input was sent.
+        if (error instanceof Error && error.message === 'Node is either not clickable or not an Element') return false;
+        throw error;
+      }
       return true;
     }), Boolean, timeout, `clickable: ${this.description}`);
   }

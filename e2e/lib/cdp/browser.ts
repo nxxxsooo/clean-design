@@ -253,7 +253,7 @@ export class Page extends LocatorScope {
     const handle = await this.chrome.waitForFunction(fn as EvaluateFunc<[A]>, options, arg as A);
     await handle.dispose();
   }
-  waitForSelector(selector: string, options?: WaitOptions) { return this.locator(selector).waitFor(options); }
+  waitForSelector(selector: string, options?: WaitOptions) { return this.locator(selector).first().waitFor(options); }
   waitForTimeout(timeout: number) { return delay(timeout); }
   setDefaultNavigationTimeout(timeout: number) { this.chrome.setDefaultNavigationTimeout(timeout); }
   viewportSize() { return this.viewport; }
