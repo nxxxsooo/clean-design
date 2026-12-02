@@ -137,10 +137,9 @@ yourself.
 project root; OD's file listing scans recursively and the user would see
 three unrelated files appear in the chat.
 
-For CLI options beyond `render` (lint, preview, transcribe, tts, inspect,
-benchmark) call them directly from your shell tool when the task warrants
-it (e.g., generate TTS audio into the cache before referencing it from
-the composition).
+Browser-bound standalone CLI checks such as `inspect` and `validate`
+require the installed-Chrome environment below. Other commands such as
+`lint`, `transcribe`, and `tts` do not need a browser.
 
 ## Approach
 
@@ -411,8 +410,8 @@ When no `visual-style.md` or animation direction is provided, follow [house-styl
 
 ## Output Checklist
 
-- [ ] `npx hyperframes lint` and `npx hyperframes validate` both pass
-- [ ] `npx hyperframes inspect` passes, or every reported overflow is intentionally marked
+- [ ] Lint and validate both pass (use the installed-Chrome settings below).
+- [ ] Inspect passes, or every reported overflow is intentionally marked.
 - [ ] Contrast warnings addressed (see Quality Checks below)
 - [ ] Layout issues addressed (see Quality Checks below)
 - [ ] Animation choreography verified (see Quality Checks below)
@@ -428,6 +427,7 @@ export HYPERFRAMES_BROWSER_PATH="/Applications/Google Chrome.app/Contents/MacOS/
 # On Linux set HYPERFRAMES_BROWSER_PATH=/usr/bin/google-chrome.
 test -x "$HYPERFRAMES_BROWSER_PATH" || exit 1
 export HYPERFRAMES_NO_TELEMETRY=1 PUPPETEER_SKIP_DOWNLOAD=true
+npx hyperframes@0.10.8 validate
 npx hyperframes@0.10.8 inspect --json
 ```
 

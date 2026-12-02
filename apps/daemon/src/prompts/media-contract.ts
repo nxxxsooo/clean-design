@@ -225,7 +225,7 @@ COMP_REL=".hyperframes-cache/$(date +%s)-$(openssl rand -hex 2)"
 COMP="$OD_PROJECT_DIR/$COMP_REL"
 
 # Pure file copy, no Chrome — works in any agent shell.
-npx hyperframes init "$COMP" --example blank --skip-skills --non-interactive
+HYPERFRAMES_NO_TELEMETRY=1 npx hyperframes@0.10.8 init "$COMP" --example blank --skip-skills --non-interactive
 
 # Edit ONLY $COMP/index.html: tweak data-duration on the root, swap
 # the placeholder palette, add 1–3 clip <div>s, and append matching

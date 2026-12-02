@@ -137,10 +137,12 @@ Block reference pages live at `https://hyperframes.heygen.com/catalog/blocks/<na
 
 ## Rendering
 
-HyperFrames enables the Chrome flag automatically during rendering. No special configuration needed:
+HyperFrames enables the Chrome flag automatically during rendering. In Clean Design, dispatch the render through `od media generate --surface video --model hyperframes-html` as described in the skill. The daemon selects installed Google Chrome. For standalone rendering:
 
 ```bash
-npx hyperframes render --output my-video.mp4
+export HYPERFRAMES_BROWSER_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+# On Linux set HYPERFRAMES_BROWSER_PATH=/usr/bin/google-chrome.
+test -x "$HYPERFRAMES_BROWSER_PATH" || exit 1
+export HYPERFRAMES_NO_TELEMETRY=1 PUPPETEER_SKIP_DOWNLOAD=true
+npx hyperframes@0.10.8 render --output my-video.mp4
 ```
-
-For Docker renders, the flag is also enabled automatically inside the container. Inside Clean Design, the daemon's `npx hyperframes render` call (`apps/daemon/src/media/index.ts`) inherits the same default — you don't need to thread anything through.

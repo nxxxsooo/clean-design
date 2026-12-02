@@ -4015,7 +4015,7 @@ async function renderHyperFramesViaCli(ctx: MediaContext, projectDir: string, on
     compAbs,
     compRel,
     'hyperframes.json',
-    'Run `npx hyperframes init "$OD_PROJECT_DIR/$COMP_REL" --example blank --skip-skills --non-interactive` before editing the composition.',
+    'Run `HYPERFRAMES_NO_TELEMETRY=1 npx hyperframes@0.10.8 init "$OD_PROJECT_DIR/$COMP_REL" --example blank --skip-skills --non-interactive` before editing the composition.',
   );
   await assertHyperFramesCompositionFile(
     compAbs,
