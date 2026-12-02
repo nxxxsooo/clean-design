@@ -1,6 +1,6 @@
 // Plan §8 Definition of Done — daemon-side e2e suite.
 //
-// Anchors the four §8 e2e cases that don't require Playwright UI flow
+// Anchors the four §8 e2e cases that don't require Chrome CDP UI flow
 // or the Phase 1.5 headless flag (e2e-3 stays out of scope until then).
 // Each case runs against the real resolver / installer / snapshot
 // modules so the public contract surface (HTTP body shape, SQLite

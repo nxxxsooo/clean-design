@@ -1,12 +1,12 @@
-import { expect, test } from '@/playwright/suite';
-import { createFakeAgentRuntimes } from '@/playwright/fake-agents';
+import { expect, test } from '@/cdp/suite';
+import { createFakeAgentRuntimes } from '@/cdp/fake-agents';
 import {
   createProjectViaApi,
   gotoEntryHome,
   gotoProject,
   putAppConfig,
   seedBrowserConfig,
-} from '@/playwright/app';
+} from '@/cdp/app';
 import { T } from '@/timeouts';
 
 let codexEnv: Record<string, string>;
@@ -16,8 +16,8 @@ test.beforeAll(async () => {
   codexEnv = runtimes.codex.env;
 });
 
-test('[P1] preview canvas omits run status while Chat keeps delivery recovery', async ({ page }) => {
-  test.setTimeout(T.xlong);
+test('[P1] preview canvas omits run status while Chat keeps delivery recovery', { timeout: T.xlong }, async ({ page }) => {
+
   const projectId = `preview-run-status-${Date.now()}`;
   const now = Date.now();
 

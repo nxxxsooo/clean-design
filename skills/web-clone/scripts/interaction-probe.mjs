@@ -1,8 +1,9 @@
+import { setTimeout as delay } from "node:timers/promises";
 #!/usr/bin/env node
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { loadPlaywright, launchChromium } from "./lib/playwright-loader.mjs";
+import { launchChrome, openPage } from "./lib/chrome.mjs";
 
 function usage() {
   console.log(`Usage:
@@ -187,7 +188,7 @@ function hasChanged(before, after) {
 }
 
 async function freshPage(browser, args, network, consoleErrors) {
-  const page = await browser.newPage({ viewport: { width: args.width, height: 900 }, deviceScaleFactor: 1 });
+  const page = await openPage(browser, args.width);
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text());
   });
@@ -198,8 +199,8 @@ async function freshPage(browser, args, network, consoleErrors) {
     }
   });
   await page.goto(args.url, { waitUntil: "domcontentloaded", timeout: 45000 });
-  await page.waitForLoadState("networkidle", { timeout: 6000 }).catch(() => {});
-  if (args.waitMs > 0) await page.waitForTimeout(args.waitMs);
+  await page.waitForNetworkIdle({ timeout: 6000 }).catch(() => {});
+  if (args.waitMs > 0) await delay(args.waitMs);
   return page;
 }
 
@@ -207,9 +208,9 @@ async function captureAction(page, outDir, index, action, before) {
   if (action.type === "scroll") {
     await page.evaluate((ratio) => window.scrollTo({ top: Math.round((document.documentElement.scrollHeight - window.innerHeight) * ratio), behavior: "instant" }), action.ratio);
   } else if (action.type === "hover") {
-    await page.locator(action.selector).first().hover({ timeout: 3000 });
+    await page.locator(action.selector).setTimeout(3000).hover();
   } else if (action.type === "click") {
-    await page.locator(action.selector).first().click({ timeout: 4000 });
+    await page.locator(action.selector).setTimeout(4000).click();
   } else if (action.type === "canvas-drag") {
     const rect = action.rect;
     const x = rect.x + rect.width / 2;
@@ -219,7 +220,7 @@ async function captureAction(page, outDir, index, action, before) {
     await page.mouse.move(x + Math.min(180, rect.width * 0.25), y + Math.min(120, rect.height * 0.2), { steps: 8 });
     await page.mouse.up();
   }
-  await page.waitForTimeout(450);
+  await delay(450);
   const after = await hashSnapshot(page, await snapshot(page));
   const screenshotName = `${String(index + 1).padStart(2, "0")}-${safeFileName(`${action.type}-${action.target || action.selector || "page"}`)}-${shortHash(JSON.stringify(action))}.png`;
   const screenshotPath = path.join(outDir, "screenshots", screenshotName);
@@ -243,8 +244,7 @@ try {
   const outDir = path.resolve(args.outDir);
   fs.mkdirSync(path.join(outDir, "screenshots"), { recursive: true });
 
-  const { chromium } = loadPlaywright();
-  const browser = await launchChromium(chromium);
+  const browser = await launchChrome();
   const network = [];
   const consoleErrors = [];
 

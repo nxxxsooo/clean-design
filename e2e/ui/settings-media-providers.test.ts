@@ -1,7 +1,7 @@
-import { expect, test } from '@/playwright/suite';
-import { openNewProjectModal } from '@/playwright/rail';
-import type { Page, Route } from '@playwright/test';
-import { openSettingsDialog } from '../lib/playwright/app.js';
+import { expect, test } from '@/cdp/suite';
+import { openNewProjectModal } from '@/cdp/rail';
+import type { Page, Route } from '@/cdp/browser';
+import { openSettingsDialog } from '../lib/cdp/app.js';
 
 const STORAGE_KEY = 'clean-design:config';
 
@@ -317,8 +317,7 @@ test.describe('Settings media providers flows', () => {
     await expect(openaiGroup).not.toContainText('Integrated');
   });
 
-  test('[P1] configured media provider model is written into image project metadata', async ({ page }) => {
-    test.setTimeout(60_000);
+  test('[P1] configured media provider model is written into image project metadata', { timeout: 60_000 }, async ({ page }) => {
 
     await seedSettingsBase(page);
 
@@ -382,8 +381,7 @@ test.describe('Settings media providers flows', () => {
     });
   });
 
-  test('[P1] configured image media model is carried into the first daemon run without leaking provider keys', async ({ page }) => {
-    test.setTimeout(60_000);
+  test('[P1] configured image media model is carried into the first daemon run without leaking provider keys', { timeout: 60_000 }, async ({ page }) => {
 
     await seedSettingsBase(page);
 
@@ -457,8 +455,7 @@ test.describe('Settings media providers flows', () => {
     expect(JSON.stringify(runBodies[0])).not.toContain('sk-openai-run-secret');
   });
 
-  test('[P1] MiniMax image-01 is carried into the first daemon run without leaking provider keys', async ({ page }) => {
-    test.setTimeout(60_000);
+  test('[P1] MiniMax image-01 is carried into the first daemon run without leaking provider keys', { timeout: 60_000 }, async ({ page }) => {
 
     await seedSettingsBase(page);
 
@@ -533,8 +530,7 @@ test.describe('Settings media providers flows', () => {
     expect(JSON.stringify(runBodies[0])).not.toContain('minimax-image-secret');
   });
 
-  test('[P1] configured video media model is carried into the first daemon run without leaking provider keys', async ({ page }) => {
-    test.setTimeout(60_000);
+  test('[P1] configured video media model is carried into the first daemon run without leaking provider keys', { timeout: 60_000 }, async ({ page }) => {
 
     await seedSettingsBase(page);
 
@@ -609,8 +605,7 @@ test.describe('Settings media providers flows', () => {
     expect(JSON.stringify(runBodies[0])).not.toContain('volcengine-video-secret');
   });
 
-  test('[P1] configured audio media model is carried into the first daemon run without leaking provider keys', async ({ page }) => {
-    test.setTimeout(60_000);
+  test('[P1] configured audio media model is carried into the first daemon run without leaking provider keys', { timeout: 60_000 }, async ({ page }) => {
 
     await seedSettingsBase(page);
 

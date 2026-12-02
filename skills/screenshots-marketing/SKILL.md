@@ -1,10 +1,10 @@
 ---
 name: screenshots-marketing
 description: |
-  Generate marketing screenshots with Playwright. Useful for landing-page hero shots, App Store screenshots, and changelog visuals.
+  Generate marketing screenshots with installed Google Chrome over CDP. Useful for landing-page hero shots, App Store screenshots, and changelog visuals.
 triggers:
   - "marketing screenshot"
-  - "playwright screenshot"
+  - "chrome screenshot"
   - "hero shot"
   - "app store screenshot"
 od:
@@ -19,7 +19,7 @@ od:
 
 ## What it does
 
-Generate marketing screenshots with Playwright. Useful for landing-page hero shots, App Store screenshots, and changelog visuals.
+Generate marketing screenshots with installed Google Chrome over CDP. Useful for landing-page hero shots, App Store screenshots, and changelog visuals.
 
 ## Source
 

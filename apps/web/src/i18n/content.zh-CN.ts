@@ -19,12 +19,6 @@ export const ZH_CN_SKILL_COPY: Record<string, { description?: string; examplePro
     examplePrompt:
       '创建一个三页式 HyperFrames 编辑序列，采用暗调高定时装风格：高端衬线字体、品红点缀色、优雅的章节转场和电影感颗粒质感。保持每页时长不超过 3 秒。',
   },
-  'agent-browser': {
-    description:
-      '面向 AI agent 的浏览器自动化 CLI。当用户需要检查、\n测试或自动化浏览器行为时使用：导航页面、填写表单、\n点击按钮、截图、提取页面数据、读取选中的\nClean Design 浏览器标签页上下文、测试 web 应用、试用 Clean Design\n预览、QA、缺陷排查或评审应用质量。除非用户明确要求外部浏览，\n否则优先使用本地 Clean Design 预览 URL。',
-    examplePrompt:
-      '面向 AI agent 的浏览器自动化 CLI。',
-  },
   'ai-music-album': {
     description:
       '全生命周期 AI 音乐专辑制作——概念构思、歌词撰写、曲目编排和导出。适用于独立专辑实验和品牌配乐。',
@@ -723,9 +717,9 @@ export const ZH_CN_SKILL_COPY: Record<string, { description?: string; examplePro
   },
   'screenshots-marketing': {
     description:
-      '使用 Playwright 生成营销截图。适用于落地页主视觉、App Store 截图和更新日志配图。',
+      '使用 Chrome CDP 生成营销截图。适用于落地页主视觉、App Store 截图和更新日志配图。',
     examplePrompt:
-      '使用 Playwright 生成营销截图。',
+      '使用 Chrome CDP 生成营销截图。',
   },
   'shadcn-ui': {
     description:

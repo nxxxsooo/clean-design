@@ -24,7 +24,7 @@ afterEach(async () => {
 describe('browser use diagnostics', () => {
   it('detects Browser Use prompts from the Clean Design Browser menu', () => {
     expect(isBrowserUseRequested('hello')).toBe(false);
-    expect(isBrowserUseRequested('@agent-browser\n\nBrowser tab context:')).toBe(true);
+    expect(isBrowserUseRequested('Use Chrome DevTools MCP or CDP against installed Google Chrome.\n\nBrowser tab context:')).toBe(true);
     expect(isBrowserUseRequested('Use the selected Clean Design Browser tab as the bound target.')).toBe(true);
   });
 

@@ -42,7 +42,7 @@ const ADAPTERS: readonly PrereleaseAdapter[] = [
 
 /**
  * Anchor the run at the project's `.od/` data dir by default; the
- * Home Manager / NixOS / Playwright runtimes that already set
+ * Home Manager / NixOS / Chrome CDP runtimes that already set
  * `OD_DATA_DIR` keep their isolation here too.
  */
 function resolveDataDir(): string {

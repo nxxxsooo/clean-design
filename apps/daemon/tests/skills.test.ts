@@ -1,7 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import {
   chmodSync,
-  copyFileSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -49,114 +48,34 @@ function fresh(): string {
   return mkdtempSync(path.join(tmpdir(), 'od-skills-'));
 }
 
-function writeFakePlaywrightCli(file: string) {
-  writeFileSync(
-    file,
-    [
-      '#!/usr/bin/env bash',
-      'set -euo pipefail',
-      'printf "%s\\n" "$*" >> "$PLAYWRIGHT_CALL_LOG"',
-      'case "${1:-}" in',
-      '  install)',
-      '    [[ "${2:-}" == "chromium" ]] || exit 64',
-      '    exit 0',
-      '    ;;',
-      '  screenshot)',
-      '    if [[ "${FAKE_PLAYWRIGHT_SCREENSHOT_EXIT:-0}" != "0" ]]; then',
-      '      exit "$FAKE_PLAYWRIGHT_SCREENSHOT_EXIT"',
-      '    fi',
-      '    target="${@: -1}"',
-      '    mkdir -p "$(dirname "$target")"',
-      '    printf "png" > "$target"',
-      '    exit 0',
-      '    ;;',
-      '  *)',
-      '    exit 65',
-      '    ;;',
-      'esac',
-      '',
-    ].join('\n'),
-  );
-  chmodSync(file, 0o755);
-}
-
-function runHtmlPptRenderWithFakePlaywright(options: { screenshotExitCode?: number } = {}) {
+function runHtmlPptRenderWithFakeChrome(count: string, screenshotExitCode = 0) {
   const root = fresh();
   const html = path.join(root, 'deck.html');
-  const out = path.join(root, 'deck.png');
-  const log = path.join(root, 'playwright.log');
-  const fakePlaywright = path.join(root, 'fake-playwright.sh');
-  writeFileSync(
-    html,
-    '<!doctype html><html><body><section class="slide">Slide</section></body></html>',
-  );
-  writeFakePlaywrightCli(fakePlaywright);
-
-  const result = spawnSync(
-    path.join(designTemplatesRoot, 'html-ppt', 'scripts', 'render.sh'),
-    [html, '1', out],
-    {
+  const output = path.join(root, 'output');
+  const log = path.join(root, 'chrome.log');
+  const chrome = path.join(root, 'fake-chrome.sh');
+  mkdirSync(output);
+  writeFileSync(html, '<!doctype html><section class="slide">Slide</section>');
+  writeFileSync(chrome, [
+    '#!/usr/bin/env bash',
+    'set -euo pipefail',
+    'printf "%s\\n" "$*" >> "$CHROME_CALL_LOG"',
+    '[[ "$FAKE_CHROME_EXIT" == "0" ]] || exit "$FAKE_CHROME_EXIT"',
+    'for arg; do',
+    '  case "$arg" in',
+    '    --screenshot=*) printf "png" > "${arg#--screenshot=}" ;;',
+    '  esac',
+    'done',
+  ].join('\n'));
+  chmodSync(chrome, 0o755);
+  const result = spawnSync(path.join(designTemplatesRoot, 'html-ppt', 'scripts', 'render.sh'),
+    [html, count, count === '1' ? path.join(output, 'deck.png') : output], {
       cwd: root,
       encoding: 'utf8',
-      env: {
-        ...process.env,
-        PLAYWRIGHT_CLI: fakePlaywright,
-        PLAYWRIGHT_CALL_LOG: log,
-        FAKE_PLAYWRIGHT_SCREENSHOT_EXIT: String(options.screenshotExitCode ?? 0),
-      },
-    },
-  );
-  const calls = readFileSync(log, 'utf8').trim().split('\n').filter(Boolean);
-  return { calls, result, root };
-}
-
-function runHtmlPptRenderWithLocalPlaywrightFromOutsideCwd() {
-  const root = fresh();
-  const repo = path.join(root, 'repo');
-  const script = path.join(repo, 'design-templates', 'html-ppt', 'scripts', 'render.sh');
-  const localPlaywright = path.join(repo, 'node_modules', '.bin', 'playwright');
-  const fakeBin = path.join(root, 'bin');
-  const fakeNpx = path.join(fakeBin, 'npx');
-  const outsideCwd = path.join(root, 'outside');
-  const html = path.join(root, 'input', 'deck.html');
-  const out = path.join(root, 'deck.png');
-  const log = path.join(root, 'playwright.log');
-
-  mkdirSync(path.dirname(script), { recursive: true });
-  mkdirSync(path.dirname(localPlaywright), { recursive: true });
-  mkdirSync(path.dirname(html), { recursive: true });
-  mkdirSync(fakeBin, { recursive: true });
-  mkdirSync(outsideCwd, { recursive: true });
-  copyFileSync(path.join(designTemplatesRoot, 'html-ppt', 'scripts', 'render.sh'), script);
-  chmodSync(script, 0o755);
-  writeFakePlaywrightCli(localPlaywright);
-  writeFileSync(
-    fakeNpx,
-    [
-      '#!/usr/bin/env bash',
-      'set -euo pipefail',
-      'printf "npx %s\\n" "$*" >> "$PLAYWRIGHT_CALL_LOG"',
-      'exit 66',
-      '',
-    ].join('\n'),
-  );
-  chmodSync(fakeNpx, 0o755);
-  writeFileSync(
-    html,
-    '<!doctype html><html><body><section class="slide">Slide</section></body></html>',
-  );
-
-  const result = spawnSync(script, [html, '1', out], {
-    cwd: outsideCwd,
-    encoding: 'utf8',
-    env: {
-      ...process.env,
-      PATH: `${fakeBin}${path.delimiter}${process.env.PATH ?? ''}`,
-      PLAYWRIGHT_CALL_LOG: log,
-    },
-  });
-  const calls = readFileSync(log, 'utf8').trim().split('\n').filter(Boolean);
-  return { calls, result, root };
+      env: { ...process.env, OD_CHROME_PATH: chrome, CHROME_CALL_LOG: log, FAKE_CHROME_EXIT: String(screenshotExitCode) },
+    });
+  const calls = readFileSync(log, 'utf8').trim().split('\n');
+  return { calls, result, output, root };
 }
 
 function writeSkill(
@@ -264,89 +183,29 @@ describe('listSkills', () => {
     expect(skill.body).toContain('`OD_TOOL_TOKEN`');
   });
 
-  it('includes the agent-browser skill as an external CLI integration', async () => {
-    const skills = await listSkills(skillsRoot);
-    const skill = skills.find((entry: { id: string }) => entry.id === 'agent-browser');
-
-    if (!skill) throw new Error('agent-browser skill not found');
-    expect(skill).toMatchObject({
-      id: 'agent-browser',
-      name: 'agent-browser',
-      mode: 'prototype',
-      previewType: 'markdown',
-      designSystemRequired: false,
-      upstream: 'https://github.com/vercel-labs/agent-browser/blob/main/skills/agent-browser/SKILL.md',
-    });
-    expect(skill.triggers).toContain('test this web app');
-    expect(skill.body).toContain('agent-browser skills get core');
-    expect(skill.body).toContain('Never print full upstream guides into chat or tool output');
-    expect(skill.body).toContain('`agent-browser` must attach to an existing CDP endpoint');
-    expect(skill.body).toContain('curl -fsS http://127.0.0.1:9223/json/version');
-    expect(skill.body).toContain('open -na "Google Chrome" --args');
-    expect(skill.body).toContain('for i in {1..20}');
-    expect(skill.body).toContain('agent-browser connect http://127.0.0.1:9223');
-    expect(skill.body).toContain('Never run\n`agent-browser open` before `agent-browser connect`');
-    expect(skill.body).toContain('--remote-debugging-port=9223');
-    expect(skill.body).toContain('Chrome crashed before CDP became available');
-    expect(skill.body).toContain('command -v agent-browser');
-    expect(skill.body).toContain('Clean Design Smoke Path');
-    expect(skill.body).toContain('`daemon-cli.mjs browser snapshot`');
-    expect(skill.body).toContain('misinterpreted as daemon startup');
-    expect(skill.body).toContain('trap cleanup_agent_browser EXIT INT TERM');
-    expect(skill.body).toContain('pkill -f -- "--user-data-dir=${CHROME_USER_DATA_DIR}"');
+  it('renders a multi-slide deck through isolated installed Chrome', () => {
+    const rendered = runHtmlPptRenderWithFakeChrome('2');
+    try {
+      expect(rendered.result.status, rendered.result.stderr).toBe(0);
+      expect(rendered.calls).toHaveLength(2);
+      expect(rendered.calls[0]).toContain('--headless');
+      expect(rendered.calls[0]).toContain('--user-data-dir=');
+      expect(rendered.calls[0]).toContain('--window-size=1920,1080');
+      expect(rendered.calls[0]).toMatch(/#\/1$/);
+      expect(rendered.calls[1]).toMatch(/#\/2$/);
+      expect(readFileSync(path.join(rendered.output, 'deck_01.png'), 'utf8')).toBe('png');
+      expect(readFileSync(path.join(rendered.output, 'deck_02.png'), 'utf8')).toBe('png');
+    } finally {
+      rmSync(rendered.root, { recursive: true, force: true });
+    }
   });
 
-  it('keeps html-ppt PNG export on one managed Chromium screenshot path', async () => {
-    const skills = await listSkills(designTemplatesRoot);
-    const skill = skills.find((entry: { id: string }) => entry.id === 'html-ppt');
-    const renderScript = readFileSync(
-      path.join(designTemplatesRoot, 'html-ppt', 'scripts', 'render.sh'),
-      'utf8',
-    );
-
-    if (!skill) throw new Error('html-ppt skill not found');
-    expect(skill.body).toContain("Playwright's managed Chromium");
-    expect(skill.body).toContain('If the managed renderer fails once');
-    expect(skill.body).not.toContain('/Applications/Google Chrome.app');
-    expect(renderScript).toContain('install chromium');
-    expect(renderScript).toContain('playwright@${PLAYWRIGHT_VERSION}');
-    expect(renderScript).toContain('not retrying and not falling back to system Google Chrome');
-    expect(renderScript).not.toContain('/Applications/Google Chrome.app');
-    expect(renderScript).not.toContain('--headless');
-    expect(renderScript).not.toContain('--screenshot');
-    expect(renderScript).not.toContain('--remote-debugging-port');
-
-    const success = runHtmlPptRenderWithFakePlaywright();
+  it('surfaces an installed Chrome rendering failure without retrying', () => {
+    const failure = runHtmlPptRenderWithFakeChrome('1', 23);
     try {
-      expect(success.result.status, success.result.stderr).toBe(0);
-      expect(success.calls[0]).toBe('install chromium');
-      expect(success.calls.filter((call) => call.startsWith('screenshot '))).toHaveLength(1);
-      expect(success.calls.join('\n')).not.toContain('/Applications/Google Chrome.app');
-      expect(success.calls.join('\n')).not.toContain('--headless');
-      expect(success.calls.join('\n')).not.toContain('--remote-debugging-port');
-    } finally {
-      rmSync(success.root, { recursive: true, force: true });
-    }
-
-    const outsideCwd = runHtmlPptRenderWithLocalPlaywrightFromOutsideCwd();
-    try {
-      expect(outsideCwd.result.status, outsideCwd.result.stderr).toBe(0);
-      expect(outsideCwd.calls[0]).toBe('install chromium');
-      expect(outsideCwd.calls.filter((call) => call.startsWith('screenshot '))).toHaveLength(1);
-      expect(outsideCwd.calls.some((call) => call.startsWith('npx '))).toBe(false);
-    } finally {
-      rmSync(outsideCwd.root, { recursive: true, force: true });
-    }
-
-    const failure = runHtmlPptRenderWithFakePlaywright({ screenshotExitCode: 23 });
-    try {
-      expect(failure.result.status).not.toBe(0);
-      expect(failure.result.stderr).toContain(
-        'not retrying and not falling back to system Google Chrome',
-      );
-      expect(failure.calls[0]).toBe('install chromium');
-      expect(failure.calls.filter((call) => call.startsWith('screenshot '))).toHaveLength(1);
-      expect(failure.calls.join('\n')).not.toContain('/Applications/Google Chrome.app');
+      expect(failure.result.status).toBe(1);
+      expect(failure.result.stderr).toContain('installed Chrome failed to render slide');
+      expect(failure.calls).toHaveLength(1);
     } finally {
       rmSync(failure.root, { recursive: true, force: true });
     }

@@ -11,7 +11,9 @@
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
-import { hyperframesPackageSpec, importPackagesOrBootstrap } from "./package-loader.mjs";
+import { configureInstalledChrome, importPackagesOrBootstrap } from "./package-loader.mjs";
+
+configureInstalledChrome();
 
 const {
   createFileServer,
@@ -21,7 +23,7 @@ const {
   getCompositionDuration,
 } = (
   await importPackagesOrBootstrap(["@hyperframes/producer"], {
-    npmPackages: [hyperframesPackageSpec("@hyperframes/producer")],
+    npmPackages: ["@hyperframes/producer@0.10.8"],
   })
 )["@hyperframes/producer"];
 

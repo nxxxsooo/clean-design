@@ -150,7 +150,7 @@ describe('inspiration action prompts', () => {
     expect(filterBrowserUseCategories(BROWSER_USE_CATEGORIES, 'no-such-action', categoryTitle)).toEqual([]);
   });
 
-  it('builds an agent-browser prompt bound to the current browser tab context', () => {
+  it('builds a Chrome CDP prompt bound to the current browser tab context', () => {
     const action = browserUseActionById('extract_colors');
     expect(action).not.toBeNull();
 
@@ -163,7 +163,7 @@ describe('inspiration action prompts', () => {
       url: 'https://example.com',
     });
 
-    expect(prompt).toContain('@agent-browser');
+    expect(prompt).toContain('Use Chrome DevTools MCP or CDP against installed Google Chrome.');
     expect(prompt).toContain('Use the selected Clean Design Browser tab as the bound target.');
     expect(prompt).toContain('- tab: Example landing');
     expect(prompt).toContain('- url: https://example.com');

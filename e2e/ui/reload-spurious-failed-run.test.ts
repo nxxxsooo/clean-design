@@ -1,8 +1,8 @@
-import { expect, test } from '@/playwright/suite';
-import { openNewProjectModal as openNewProjectModalFromProjects } from '@/playwright/rail';
-import type { Page, Response } from '@playwright/test';
-import { createFakeAgentRuntimes } from '@/playwright/fake-agents';
-import type { FakeAgentId } from '@/playwright/fake-agents';
+import { expect, test } from '@/cdp/suite';
+import { openNewProjectModal as openNewProjectModalFromProjects } from '@/cdp/rail';
+import type { Page, Response } from '@/cdp/browser';
+import { createFakeAgentRuntimes } from '@/cdp/fake-agents';
+import type { FakeAgentId } from '@/cdp/fake-agents';
 import { T } from '@/timeouts';
 
 const STORAGE_KEY = 'clean-design:config';
@@ -16,7 +16,6 @@ test.beforeAll(async () => {
 });
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(180_000);
 
   await resetDaemonAppConfig(page);
 
@@ -77,7 +76,7 @@ test.afterEach(async ({ page }) => {
 // not; runStatus + producedFiles + runId + daemonStatus is the slice of the
 // mismatch this harness can force and hold reliably, and is what is locked
 // below. The post-reload assertions further down remain strict on content.
-test('[P1] reload recovers a spuriously-failed pending message once the daemon run actually succeeded', async ({ page }) => {
+test('[P1] reload recovers a spuriously-failed pending message once the daemon run actually succeeded', { timeout: 180_000 }, async ({ page }) => {
   await page.goto('/');
   await createProject(page, 'Spurious failed reload smoke');
   await expectWorkspaceReady(page);
@@ -88,7 +87,7 @@ test('[P1] reload recovers a spuriously-failed pending message once the daemon r
   // connection. This only interferes with the transport the *browser* uses;
   // it does not touch the daemon process running the agent (which keeps
   // going), and it does not affect this test's own out-of-band
-  // `page.request` polling below (Playwright's APIRequestContext bypasses
+  // `page.request` polling below (CDP's APIRequestContext bypasses
   // page.route() entirely, so our assertions still see the daemon's real
   // status throughout).
   //
@@ -166,7 +165,7 @@ test('[P1] reload recovers a spuriously-failed pending message once the daemon r
         producedFiles: snapshot.producedFiles,
         daemonStatus: snapshot.daemonStatus,
       };
-    }, { timeout: 90_000, intervals: [200] })
+    }, { timeout: 90_000, interval: 200 })
     .toEqual({
       runId,
       runStatus: 'failed',

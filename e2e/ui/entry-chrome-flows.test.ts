@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { expect, test } from '@/playwright/suite';
-import { ensureRailOpen } from '@/playwright/rail';
-import type { Locator, Page, Request } from '@playwright/test';
-import { applyStandardMocks, fulfillAgentsRoute, STORAGE_KEY } from '@/playwright/mock-factory';
+import { expect, test } from '@/cdp/suite';
+import { ensureRailOpen } from '@/cdp/rail';
+import type { Locator, Page, Request } from '@/cdp/browser';
+import { applyStandardMocks, fulfillAgentsRoute, STORAGE_KEY } from '@/cdp/mock-factory';
 import { T } from '@/timeouts';
 const LOCAL_CLI_LABEL = /Local CLI|Local coding agent|本机 CLI|本地 CLI/i;
 const WEBGL_AURORA_PREVIEW_HTML = readFileSync(
@@ -119,13 +119,11 @@ const DESIGN_SYSTEMS = [
   },
 ] as const;
 
-test.describe.configure({ timeout: T.xlong });
-
 test.beforeEach(async ({ page }) => {
   await applyStandardMocks(page);
 });
 
-test('[P0] @critical entry chrome exposes the primary home creation surface and settings entry', async ({ page }) => {
+test('[P0] @critical entry chrome exposes the primary home creation surface and settings entry', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/projects', async (route) => {
     if (route.request().method() === 'GET') {
       await route.fulfill({ json: { projects: [] } });
@@ -176,7 +174,7 @@ test('[P0] @critical entry chrome exposes the primary home creation surface and 
   await expect(settingsDialog.getByRole('button', { name: /show pet picker/i })).toHaveCount(0);
 });
 
-test('[P0] @critical home hero submit creates a project and lands on a usable workspace', async ({ page }) => {
+test('[P0] @critical home hero submit creates a project and lands on a usable workspace', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/runs', async (route) => {
     if (route.request().method() !== 'POST') {
       await route.continue();
@@ -219,7 +217,7 @@ test('[P0] @critical home hero submit creates a project and lands on a usable wo
   await expect(page.getByTestId('file-workspace')).toBeVisible();
 });
 
-test('[P1] onboarding recommendation creates a project with prefilled first prompt context', async ({ page }) => {
+test('[P1] onboarding recommendation creates a project with prefilled first prompt context', { timeout: T.xlong }, async ({ page }) => {
   const createdBodies: Array<Record<string, unknown>> = [];
   const runBodies: Array<Record<string, unknown>> = [];
   const projectId = `onboarding-recommendation-${Date.now()}`;
@@ -329,7 +327,7 @@ test('[P1] onboarding recommendation creates a project with prefilled first prom
   expect(runBodies).toHaveLength(0);
 });
 
-test('[P1] entry top navigation matches the current home tab structure', async ({ page }) => {
+test('[P1] entry top navigation matches the current home tab structure', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
   await ensureRailOpen(page);
 
@@ -353,7 +351,7 @@ test('[P1] entry top navigation matches the current home tab structure', async (
   await expect(page.getByTestId('plugins-home-row-subcategory-prototype')).toHaveCount(0);
 });
 
-test('[P1] home view exposes the redesigned hero, recent projects, and starters', async ({ page }) => {
+test('[P1] home view exposes the redesigned hero, recent projects, and starters', { timeout: T.xlong }, async ({ page }) => {
   await createProject(page, 'Home structure recent project');
   await gotoEntryHome(page);
 
@@ -378,7 +376,7 @@ test('[P1] home view exposes the redesigned hero, recent projects, and starters'
   await expect(page.getByTestId('entry-nav-projects')).toHaveAttribute('aria-current', 'page');
 });
 
-test('[P0] @critical recent projects strip opens a project card and view all routes to the projects index', async ({ page }) => {
+test('[P0] @critical recent projects strip opens a project card and view all routes to the projects index', { timeout: T.xlong }, async ({ page }) => {
   const created = await createProject(page, 'Recent project entry point');
   await gotoEntryHome(page);
 
@@ -393,7 +391,7 @@ test('[P0] @critical recent projects strip opens a project card and view all rou
   await expect(page.getByTestId('entry-nav-projects')).toHaveAttribute('aria-current', 'page');
 });
 
-test('[P1] design systems page is reachable from entry nav and supports search, preview, and default selection', async ({ page }) => {
+test('[P1] design systems page is reachable from entry nav and supports search, preview, and default selection', { timeout: T.xlong }, async ({ page }) => {
   const persistedConfigs: Array<{ designSystemId?: string | null }> = [];
   await routeDesignSystems(page);
   await page.route('**/api/app-config', async (route) => {
@@ -461,7 +459,7 @@ test('[P1] design systems page is reachable from entry nav and supports search, 
     .toBe('airbnb');
 });
 
-test('[P1] disabled design systems are filtered from entry creation surfaces', async ({ page }) => {
+test('[P1] disabled design systems are filtered from entry creation surfaces', { timeout: T.xlong }, async ({ page }) => {
   await routeDesignSystems(page);
   await page.route('**/api/app-config', async (route) => {
     if (route.request().method() === 'PUT') {
@@ -514,7 +512,7 @@ test('[P1] disabled design systems are filtered from entry creation surfaces', a
   await expect(page.getByTestId('design-system-card-airbnb')).toHaveCount(0);
 });
 
-test('[P2] entry chrome avoids horizontal overflow on compact desktop width', async ({ page }) => {
+test('[P2] entry chrome avoids horizontal overflow on compact desktop width', { timeout: T.xlong }, async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 900 });
   await gotoEntryHome(page);
   await expect(page.locator('.entry-main__topbar')).toBeVisible();
@@ -538,7 +536,7 @@ test('[P2] entry chrome avoids horizontal overflow on compact desktop width', as
   expect(pageOverflow).toBeLessThanOrEqual(2);
 });
 
-test('[P0] @critical entry execution pill opens the Local CLI and BYOK switcher from Home', async ({ page }) => {
+test('[P0] @critical entry execution pill opens the Local CLI and BYOK switcher from Home', { timeout: T.xlong }, async ({ page }) => {
   await page.addInitScript((key) => {
     window.localStorage.setItem(
       key,
@@ -642,7 +640,7 @@ test('[P0] @critical entry execution pill opens the Local CLI and BYOK switcher 
   await expect(page.getByRole('tab', { name: LOCAL_CLI_LABEL })).toBeVisible();
 });
 
-test('[P2] home topbar overlays close on outside click, Escape, and Settings open', async ({ page }) => {
+test('[P2] home topbar overlays close on outside click, Escape, and Settings open', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const pill = page.getByTestId('inline-model-switcher-chip');
@@ -672,7 +670,7 @@ test('[P2] home topbar overlays close on outside click, Escape, and Settings ope
   await expect(executionPopover).toHaveCount(0);
 });
 
-test('[P1] entry execution pill remains available across secondary entry pages', async ({ page }) => {
+test('[P1] entry execution pill remains available across secondary entry pages', { timeout: T.xlong }, async ({ page }) => {
   await routeDesignSystems(page);
   await gotoEntryHome(page);
 
@@ -700,7 +698,7 @@ test('[P1] entry execution pill remains available across secondary entry pages',
   }
 });
 
-test('[P1] home starters can browse registry and use a starter from Home', async ({ page }) => {
+test('[P1] home starters can browse registry and use a starter from Home', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/plugins', async (route) => {
     await route.fulfill({
       json: {
@@ -742,7 +740,7 @@ test('[P1] home starters can browse registry and use a starter from Home', async
   await expect(page.getByTestId('home-hero-active-plugin')).toBeVisible();
 });
 
-test('[P1] home starters gallery inline Use applies the starter without opening details', async ({ page }) => {
+test('[P1] home starters gallery inline Use applies the starter without opening details', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/plugins', async (route) => {
     await route.fulfill({
       json: {
@@ -769,7 +767,7 @@ test('[P1] home starters gallery inline Use applies the starter without opening 
   await expect(page.getByTestId('home-hero-input')).toHaveText('');
 });
 
-test('[P2] home starters shows the empty catalog state when no plugins are available', async ({ page }) => {
+test('[P2] home starters shows the empty catalog state when no plugins are available', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/plugins', async (route) => {
     await route.fulfill({
       json: {
@@ -786,7 +784,7 @@ test('[P2] home starters shows the empty catalog state when no plugins are avail
   );
 });
 
-test('[P2] home starters search and facet filters narrow the visible gallery', async ({ page }) => {
+test('[P2] home starters search and facet filters narrow the visible gallery', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/plugins', async (route) => {
     await route.fulfill({
       json: {
@@ -817,7 +815,7 @@ test('[P2] home starters search and facet filters narrow the visible gallery', a
   await expect(home.locator('[data-plugin-id="deck-writer"]')).toBeVisible();
 });
 
-test('[P1] home starters category tabs and subcategory tabs switch the gallery slice', async ({ page }) => {
+test('[P1] home starters category tabs and subcategory tabs switch the gallery slice', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/plugins', async (route) => {
     await route.fulfill({
       json: {
@@ -876,7 +874,7 @@ test('[P1] home starters category tabs and subcategory tabs switch the gallery s
   await expect(home.locator('[data-plugin-id="facet-app-prototype"]')).toBeVisible();
 });
 
-test('[P1] home starters can jump into plugin creation through the registry browse flow', async ({ page }) => {
+test('[P1] home starters can jump into plugin creation through the registry browse flow', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/plugins', async (route) => {
     await route.fulfill({
       json: {
@@ -897,7 +895,7 @@ test('[P1] home starters can jump into plugin creation through the registry brow
   await expect(page.getByTestId('home-hero-input')).toHaveText(/Create a Clean Design plugin/i);
 });
 
-test('[P2] home starters search can enter a no-results state and recover with clear', async ({ page }) => {
+test('[P2] home starters search can enter a no-results state and recover with clear', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/plugins', async (route) => {
     await route.fulfill({
       json: {
@@ -924,7 +922,7 @@ test('[P2] home starters search can enter a no-results state and recover with cl
   await expect(page.locator('[data-plugin-id="deck-writer"]')).toBeVisible();
 });
 
-test('[P2] home starters details modal opens from a gallery card and closes on Escape', async ({ page }) => {
+test('[P2] home starters details modal opens from a gallery card and closes on Escape', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/plugins', async (route) => {
     await route.fulfill({
       json: {
@@ -949,7 +947,7 @@ test('[P2] home starters details modal opens from a gallery card and closes on E
   await expect(dialog).toHaveCount(0);
 });
 
-test('[P1] home starters gallery card click opens the large preview detail modal', async ({ page }) => {
+test('[P1] home starters gallery card click opens the large preview detail modal', { timeout: T.xlong }, async ({ page }) => {
   const htmlPlugin = makeStarterPlugin({
     id: 'community-gallery-plugin',
     title: 'Community Gallery Plugin',
@@ -989,7 +987,7 @@ test('[P1] home starters gallery card click opens the large preview detail modal
   await expect(page.getByTestId('plugin-details-use-community-gallery-plugin')).toBeVisible();
 });
 
-test('[P1] home starters gallery duplicate creates a project and exposes the returned file', async ({ page }) => {
+test('[P1] home starters gallery duplicate creates a project and exposes the returned file', { timeout: T.xlong }, async ({ page }) => {
   const htmlPlugin = makeStarterPlugin({
     id: 'duplicate-gallery-plugin',
     title: 'Duplicate Gallery Plugin',
@@ -1059,7 +1057,7 @@ test('[P1] home starters gallery duplicate creates a project and exposes the ret
   await expect(page.getByText('example.html', { exact: true })).toBeVisible();
 });
 
-test('[P1] home starters gallery duplicate failure recovers without leaving Home', async ({ page }) => {
+test('[P1] home starters gallery duplicate failure recovers without leaving Home', { timeout: T.xlong }, async ({ page }) => {
   const htmlPlugin = makeStarterPlugin({
     id: 'duplicate-failure-plugin',
     title: 'Duplicate Failure Plugin',
@@ -1101,7 +1099,7 @@ test('[P1] home starters gallery duplicate failure recovers without leaving Home
   await expect(page.getByTestId('home-hero-submit')).toBeEnabled();
 });
 
-test('[P2] home starters html details modal exposes header actions and closes from the close button', async ({ page }) => {
+test('[P2] home starters html details modal exposes header actions and closes from the close button', { timeout: T.xlong }, async ({ page }) => {
   const htmlPlugin = makeStarterPlugin({
     id: 'html-details-plugin',
     title: 'HTML Details Plugin',
@@ -1149,7 +1147,7 @@ test('[P2] home starters html details modal exposes header actions and closes fr
   await expect(dialog).toHaveCount(0);
 });
 
-test('[P1] home starters WebGL example previews render real canvas output', async ({ page }) => {
+test('[P1] home starters WebGL example previews render real canvas output', { timeout: T.xlong }, async ({ page }) => {
   const webglPlugins = [
     makeStarterPlugin({
       id: 'example-webgl-aurora-veil',
@@ -1209,7 +1207,7 @@ test('[P1] home starters WebGL example previews render real canvas output', asyn
   }
 });
 
-test('[P1] home starters WebGL example previews resize the real canvas backing store', async ({ page }) => {
+test('[P1] home starters WebGL example previews resize the real canvas backing store', { timeout: T.xlong }, async ({ page }) => {
   await page.setViewportSize({ width: 1240, height: 720 });
 
   const plugin = makeStarterPlugin({
@@ -1258,7 +1256,7 @@ test('[P1] home starters WebGL example previews resize the real canvas backing s
   }, { timeout: 10_000 }).toBe(true);
 });
 
-test('[P1] Community templates sort toggle switches to newest order and persists after reload', async ({ page }) => {
+test('[P1] Community templates sort toggle switches to newest order and persists after reload', { timeout: T.xlong }, async ({ page }) => {
   const hotVisual = {
     ...makeStarterPlugin({
       id: 'sort-hot-visual',
@@ -1326,7 +1324,7 @@ test('[P1] Community templates sort toggle switches to newest order and persists
   expect((await cardIds()).slice(0, 3)).toEqual(['sort-newest-plain', 'sort-middle-plain', 'sort-hot-visual']);
 });
 
-test('[P1] home starters html details sidebar handle stays clickable after info pane scroll', async ({ page }) => {
+test('[P1] home starters html details sidebar handle stays clickable after info pane scroll', { timeout: T.xlong }, async ({ page }) => {
   const htmlPlugin = makeStarterPlugin({
     id: 'html-scroll-sidebar-plugin',
     title: 'HTML Scroll Sidebar Plugin',
@@ -1385,7 +1383,7 @@ test('[P1] home starters html details sidebar handle stays clickable after info 
   await expect(dialog.locator('.ds-modal-stage-handle.is-expand')).toBeVisible();
 });
 
-test('[P2] home starters html details modal shows metadata links and supports copy query', async ({ page }) => {
+test('[P2] home starters html details modal shows metadata links and supports copy query', { timeout: T.xlong }, async ({ page }) => {
   const htmlPlugin = makeStarterPlugin({
     id: 'html-metadata-plugin',
     title: 'HTML Metadata Plugin',
@@ -1467,7 +1465,7 @@ test('[P2] home starters html details modal shows metadata links and supports co
   // the redesign; sharing is offered through the header Share menu instead.
 });
 
-test('[P1] home starters Use plugin from the details modal applies the plugin to the home hero', async ({ page }) => {
+test('[P1] home starters Use plugin from the details modal applies the plugin to the home hero', { timeout: T.xlong }, async ({ page }) => {
   const htmlPlugin = makeStarterPlugin({
     id: 'detail-use-plugin',
     title: 'Detail Use Plugin',
@@ -1513,7 +1511,7 @@ test('[P1] home starters Use plugin from the details modal applies the plugin to
   await expect(page.getByTestId('home-hero-input')).toHaveText('');
 });
 
-test('[P0] @critical home starters Use-plugin-only routes the plugin as the active driver and keeps the prompt freeform', async ({ page }) => {
+test('[P0] @critical home starters Use-plugin-only routes the plugin as the active driver and keeps the prompt freeform', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/plugins', async (route) => {
     await route.fulfill({
       json: {
@@ -1573,7 +1571,7 @@ test('[P0] @critical home starters Use-plugin-only routes the plugin as the acti
   expect(projectBody.pluginId).toBe('localized-plugin');
 });
 
-test('[P1] home starters route the picked plugin as the active driver from its detail modal', async ({ page }) => {
+test('[P1] home starters route the picked plugin as the active driver from its detail modal', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/plugins', async (route) => {
     await route.fulfill({
       json: {
@@ -1598,7 +1596,7 @@ test('[P1] home starters route the picked plugin as the active driver from its d
   await expect(page.getByTestId('home-hero-active-plugin')).toBeVisible();
 });
 
-test('[P0] @critical home starters Use with query carries the hydrated starter prompt into the created project and first user turn', async ({ page }) => {
+test('[P0] @critical home starters Use with query carries the hydrated starter prompt into the created project and first user turn', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/plugins', async (route) => {
     await route.fulfill({
       json: {
@@ -1644,7 +1642,7 @@ test('[P0] @critical home starters Use with query carries the hydrated starter p
   expect(typeof projectBody.metadata?.kind).toBe('string');
 });
 
-test('[P0] @critical home plugin input edits are resolved and carried into project creation', async ({ page }) => {
+test('[P0] @critical home plugin input edits are resolved and carried into project creation', { timeout: T.xlong }, async ({ page }) => {
   const parameterizedPlugin = makeStarterPlugin({
     id: 'parameterized-deck-plugin',
     title: 'Parameterized Deck Plugin',
@@ -1708,7 +1706,7 @@ test('[P0] @critical home plugin input edits are resolved and carried into proje
   expect(applyBodies.at(-1)?.inputs).toMatchObject(body.pluginInputs ?? {});
 });
 
-test('[P0] @critical required home plugin prompt parameters gate submit and bind the project snapshot', async ({ page }) => {
+test('[P0] @critical required home plugin prompt parameters gate submit and bind the project snapshot', { timeout: T.xlong }, async ({ page }) => {
   const guidedDeckPlugin = makeStarterPlugin({
     id: 'guided-deck-plugin',
     title: 'Guided Deck Plugin',
@@ -1784,7 +1782,7 @@ test('[P0] @critical required home plugin prompt parameters gate submit and bind
   expect(applyBodies.at(-1)?.inputs).toMatchObject(body.pluginInputs ?? {});
 });
 
-test('[P0] @critical home composer routes free-form prompts through the design router by default', async ({ page }) => {
+test('[P0] @critical home composer routes free-form prompts through the design router by default', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   await expect(page.getByTestId('session-mode-trigger')).toHaveAttribute('aria-label', 'Design mode');
@@ -1812,7 +1810,7 @@ test('[P0] @critical home composer routes free-form prompts through the design r
   expect(body.metadata?.kind).toBe('other');
 });
 
-test('[P0] @critical home working directory creates the project with linked dirs instead of importing files', async ({ page }) => {
+test('[P0] @critical home working directory creates the project with linked dirs instead of importing files', { timeout: T.xlong }, async ({ page }) => {
   const workingDir = '/Users/mac/Projects/Dashboard-UI-Liquid-Glass';
   await page.route('**/api/recent-dirs', async (route) => {
     await route.fulfill({ json: { dirs: [workingDir] } });
@@ -1859,7 +1857,7 @@ test('[P0] @critical home working directory creates the project with linked dirs
   expect(body.metadata?.userWorkingDir).toBeUndefined();
 });
 
-test('[P0] @critical clearing the home working directory removes linked dirs from project creation', async ({ page }) => {
+test('[P0] @critical clearing the home working directory removes linked dirs from project creation', { timeout: T.xlong }, async ({ page }) => {
   const workingDir = '/Users/mac/Projects/Dashboard-UI-Liquid-Glass';
   await page.route('**/api/recent-dirs', async (route) => {
     await route.fulfill({ json: { dirs: [workingDir] } });
@@ -1907,7 +1905,7 @@ test('[P0] @critical clearing the home working directory removes linked dirs fro
   expect(body.metadata?.userWorkingDir).toBeUndefined();
 });
 
-test('[P1] home hero input keeps Shift+Enter as a newline and submits on Enter', async ({ page }) => {
+test('[P1] home hero input keeps Shift+Enter as a newline and submits on Enter', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const input = page.getByTestId('home-hero-input');
@@ -1941,7 +1939,7 @@ test('[P1] home hero input keeps Shift+Enter as a newline and submits on Enter',
   await expect(page).toHaveURL(/\/projects\//);
 });
 
-test('[P1] home hero @ mention picker opens and Enter applies the highlighted plugin', async ({ page }) => {
+test('[P1] home hero @ mention picker opens and Enter applies the highlighted plugin', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/plugins', async (route) => {
     await route.fulfill({
       json: {
@@ -1966,7 +1964,7 @@ test('[P1] home hero @ mention picker opens and Enter applies the highlighted pl
   await expect(input).toHaveText('@Localized Plugin');
 });
 
-test('[P1] disabled skills are filtered from the home hero mention picker', async ({ page }) => {
+test('[P1] disabled skills are filtered from the home hero mention picker', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/skills', async (route) => {
     await route.fulfill({
       json: {
@@ -2008,7 +2006,7 @@ test('[P1] disabled skills are filtered from the home hero mention picker', asyn
   await expect(picker.getByRole('option', { name: /Disabled Home Skill/i })).toHaveCount(0);
 });
 
-test('[P0] @critical home hero attachment input stages files, enables submit, and supports removal', async ({ page }) => {
+test('[P0] @critical home hero attachment input stages files, enables submit, and supports removal', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const input = page.getByTestId('home-hero-file-input');
@@ -2031,7 +2029,7 @@ test('[P0] @critical home hero attachment input stages files, enables submit, an
   await expect(submit).toBeEnabled();
 });
 
-test('[P0] @critical home hero attachment-only submit uploads the file and sends it with the first message', async ({ page }) => {
+test('[P0] @critical home hero attachment-only submit uploads the file and sends it with the first message', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const uploadResponse = page.waitForResponse(
@@ -2057,7 +2055,7 @@ test('[P0] @critical home hero attachment-only submit uploads the file and sends
   await expect(page.locator('.user-attachments').getByText('reference.txt', { exact: true })).toBeVisible();
 });
 
-test('[P1] collapsed rail stays out of the keyboard tab order on the home view', async ({ page }) => {
+test('[P1] collapsed rail stays out of the keyboard tab order on the home view', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   // Collapsed by default: the rail must be inert so its still-mounted logo and
@@ -2081,7 +2079,7 @@ test('[P1] collapsed rail stays out of the keyboard tab order on the home view',
   await expect(page.getByTestId('entry-nav-new-project')).toBeVisible();
 });
 
-test('[P1] collapsed new-user templates gallery stays out of the keyboard tab order', async ({ page }) => {
+test('[P1] collapsed new-user templates gallery stays out of the keyboard tab order', { timeout: T.xlong }, async ({ page }) => {
   // Force the no-project (new-user) state so the templates gallery starts
   // collapsed behind the scroll-up hint.
   await page.route('**/api/projects', async (route) => {
@@ -2112,7 +2110,7 @@ test('[P1] collapsed new-user templates gallery stays out of the keyboard tab or
   await expect(body).not.toHaveAttribute('inert', '');
 });
 
-test('[P1] rail can be collapsed again on coarse-pointer / non-hover devices', async ({ page }) => {
+test('[P1] rail can be collapsed again on coarse-pointer / non-hover devices', { timeout: T.xlong }, async ({ page }) => {
   // Emulate a touch device where `(hover: none)` matches: the collapse button
   // can't be revealed by hover and the topbar toggle is display:none once the
   // rail docks, so the rail must stay foldable through the always-visible

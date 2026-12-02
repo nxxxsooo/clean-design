@@ -1,9 +1,9 @@
-import { expect, test } from '@/playwright/suite';
-import { ensureRailOpen, openNewProjectModal } from '@/playwright/rail';
-import { openAllProjectFiles } from '@/playwright/workspace';
+import { expect, test } from '@/cdp/suite';
+import { ensureRailOpen, openNewProjectModal } from '@/cdp/rail';
+import { openAllProjectFiles } from '@/cdp/workspace';
 import { T } from '@/timeouts';
-import type { Locator, Page, Request, Route } from '@playwright/test';
-import { routeAgents } from '../lib/playwright/mock-factory.js';
+import type { Locator, Page, Request, Route } from '@/cdp/browser';
+import { routeAgents } from '../lib/cdp/mock-factory.js';
 
 // The `/projects` view in `EntryShell` renders a `CenteredLoader` until
 // `projectsLoading || skillsLoading || designSystemsLoading` all clear
@@ -203,9 +203,8 @@ function artifactPreviewFrame(page: Page) {
 test.describe('new project modal from left rail', () => {
   // Timeout-only configure: both tests open the modal themselves against
   // stubbed data; serial would make the pair atomic within one CI shard.
-  test.describe.configure({ timeout: 60_000 });
 
-  test('[P1] new project tabs switch visible form sections and preserve drafts', async ({ page }) => {
+  test('[P1] new project tabs switch visible form sections and preserve drafts', { timeout: 60_000 }, async ({ page }) => {
     await stubEmptyProjectsNewProjectData(page);
     await openNewProjectFromLeftRail(page);
     await expect(page.getByTestId('new-project-tab-prototype')).toHaveAttribute('aria-selected', 'true');
@@ -233,11 +232,11 @@ test.describe('new project modal from left rail', () => {
     await expect(page.getByTestId('new-project-name')).toHaveValue('Prototype draft survives');
   });
 
-  test('[P1] new project media tab switches inner media surfaces', async ({ page }) => {
+  test('[P1] new project media tab switches inner media surfaces', { timeout: 60_000 }, async ({ page }) => {
     await stubEmptyProjectsNewProjectData(page);
     await openNewProjectFromLeftRail(page);
 
-    // Playwright auto-scrolls the tab into view; the consolidated media flow
+    // CDP auto-scrolls the tab into view; the consolidated media flow
     // keeps image/video/audio as inner segmented surfaces.
     await page.getByTestId('new-project-tab-media').click();
     await expect(page.getByTestId('new-project-tab-media')).toHaveAttribute('aria-selected', 'true');
@@ -676,8 +675,8 @@ test('[P1] project detail composer plus menu opens project, local code, Figma he
   await expect(page.getByTestId('project-ds-picker-popover')).toBeVisible();
 });
 
-test('[P1] project detail Figma import uploads a .fig file and stages the suggested prompt', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P1] project detail Figma import uploads a .fig file and stages the suggested prompt', { timeout: 60_000 }, async ({ page }) => {
+
   const importBodies: string[] = [];
   const runRequestBodies: Array<Record<string, unknown>> = [];
   const suggestedPrompt = 'Build the current project from figma/DESIGN-context.md.';
@@ -940,8 +939,8 @@ test('[P1] project detail composer removing local-code context updates metadata 
   expect(context?.workspaceItems ?? []).toEqual([]);
 });
 
-test('[P1] project detail keeps local-code context when linkedDirs PATCH removal fails', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P1] project detail keeps local-code context when linkedDirs PATCH removal fails', { timeout: 60_000 }, async ({ page }) => {
+
   const patchRequests: Array<Record<string, unknown>> = [];
   const runRequestBodies: Array<Record<string, unknown>> = [];
 
@@ -1015,8 +1014,8 @@ test('[P1] project detail keeps local-code context when linkedDirs PATCH removal
   );
 });
 
-test('[P0] @critical project detail composer agent menu lets the user switch Local CLI agents and models', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P0] @critical project detail composer agent menu lets the user switch Local CLI agents and models', { timeout: 60_000 }, async ({ page }) => {
+
   await page.goto('/');
   await createProject(page, 'Composer agent switch');
   await expectWorkspaceReady(page);
@@ -1034,8 +1033,8 @@ test('[P0] @critical project detail composer agent menu lets the user switch Loc
   await expect(modelSelect).toContainText(/Sonnet/i);
 });
 
-test('[P0] project detail composer agent, model, and Plan mode switches carry into the next daemon run request', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P0] project detail composer agent, model, and Plan mode switches carry into the next daemon run request', { timeout: 60_000 }, async ({ page }) => {
+
   const runRequestBodies: Array<Record<string, unknown>> = [];
   await page.route('**/api/runs', async (route) => {
     const raw = route.request().postData();
@@ -1082,8 +1081,8 @@ test('[P0] project detail composer agent, model, and Plan mode switches carry in
   expect(runRequestBodies[0]?.sessionMode).toBe('plan');
 });
 
-test('[P1] project detail composer can alternate Design, Ask, and Plan modes across turns', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P1] project detail composer can alternate Design, Ask, and Plan modes across turns', { timeout: 60_000 }, async ({ page }) => {
+
   const runRequestBodies: Array<Record<string, unknown>> = [];
   await page.route('**/api/runs', async (route) => {
     const raw = route.request().postData();
@@ -1132,8 +1131,8 @@ test('[P1] project detail composer can alternate Design, Ask, and Plan modes acr
   expect(runRequestBodies.map((body) => body.sessionMode)).toEqual(['design', 'chat', 'plan', 'design']);
 });
 
-test('[P1] project detail composer keeps the selected mode across consecutive turns', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P1] project detail composer keeps the selected mode across consecutive turns', { timeout: 60_000 }, async ({ page }) => {
+
   const runRequestBodies: Array<Record<string, unknown>> = [];
   await page.route('**/api/runs', async (route) => {
     const raw = route.request().postData();
@@ -1178,8 +1177,8 @@ test('[P1] project detail composer keeps the selected mode across consecutive tu
   );
 });
 
-test('[P0] @critical project detail composer BYOK model switch persists from the agent menu', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P0] @critical project detail composer BYOK model switch persists from the agent menu', { timeout: 60_000 }, async ({ page }) => {
+
   const config = {
     mode: 'daemon',
     apiKey: 'sk-openai-test',
@@ -1246,8 +1245,8 @@ test('[P0] @critical project detail composer BYOK model switch persists from the
   });
 });
 
-test('[P0] @critical project detail composer keeps Local CLI and BYOK model choices isolated', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P0] @critical project detail composer keeps Local CLI and BYOK model choices isolated', { timeout: 60_000 }, async ({ page }) => {
+
   const config = {
     mode: 'daemon',
     apiKey: 'sk-openai-test',
@@ -1404,7 +1403,6 @@ test('[P1] project title rename persists after reload and ignores blank titles',
   const project = await fetchCurrentProject(page);
   expect(project.name).toBe('Renamed persistent title');
 });
-
 
 test('[P2] project header keeps the settings, handoff, and avatar controls pinned on compact desktop widths', async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 900 });
@@ -1896,8 +1894,7 @@ test('[P2] home designs view toggle switches between grid and kanban and persist
   await expect(page.getByTestId('designs-view-grid')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('[P1] home designs search filters projects and recovers from no results', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P1] home designs search filters projects and recovers from no results', { timeout: 60_000 }, async ({ page }) => {
 
   const stamp = Date.now();
   const alphaName = `Home search alpha ${stamp}`;

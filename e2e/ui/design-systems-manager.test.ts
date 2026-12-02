@@ -1,6 +1,6 @@
-import { expect, test } from '@/playwright/suite';
-import { ensureRailOpen } from '@/playwright/rail';
-import type { Page } from '@playwright/test';
+import { expect, test } from '@/cdp/suite';
+import { ensureRailOpen } from '@/cdp/rail';
+import type { Page } from '@/cdp/browser';
 
 const STORAGE_KEY = 'clean-design:config';
 

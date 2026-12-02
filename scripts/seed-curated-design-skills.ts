@@ -1002,8 +1002,8 @@ const CATALOGUE: CuratedSkill[] = [
   {
     id: 'screenshots-marketing',
     description:
-      'Generate marketing screenshots with Playwright. Useful for landing-page hero shots, App Store screenshots, and changelog visuals.',
-    triggers: ['marketing screenshot', 'playwright screenshot', 'hero shot', 'app store screenshot'],
+      'Generate marketing screenshots with installed Google Chrome over CDP. Useful for landing-page hero shots, App Store screenshots, and changelog visuals.',
+    triggers: ['marketing screenshot', 'chrome screenshot', 'hero shot', 'app store screenshot'],
     mode: 'image',
     category: 'screenshots',
     upstream: 'https://github.com/Shpigford/screenshots',

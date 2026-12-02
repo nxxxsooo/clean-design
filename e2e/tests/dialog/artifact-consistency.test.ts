@@ -3,7 +3,8 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 
-import { chromium, expect as playwrightExpect, type Browser, type Page } from '@playwright/test';
+import { newTestPage, expect as cdpExpect, type Browser, type Page } from '@/cdp/browser';
+import { launchChrome } from '@/cdp/chrome';
 import { afterEach, describe, expect, test } from 'vitest';
 
 import { createFakeAgentRuntimes } from '@/fake-agents';
@@ -31,10 +32,16 @@ type ProjectResponse = {
 
 describe('dialog artifact consistency', () => {
   let browser: Browser | null = null;
+  let page: Page | null = null;
 
   afterEach(async () => {
-    await browser?.close();
-    browser = null;
+    try {
+      await page?.close();
+    } finally {
+      await browser?.close();
+      page = null;
+      browser = null;
+    }
   });
 
   test('keeps run status, saved message, persisted file metadata, and raw artifact content aligned', async () => {
@@ -69,9 +76,9 @@ describe('dialog artifact consistency', () => {
         },
       });
 
-      browser = await chromium.launch();
-      const context = await browser.newContext({ baseURL: webUrl });
-      await context.addInitScript(({ key, codexEnv }) => {
+      browser = await launchChrome();
+      page = await newTestPage(browser, webUrl);
+      await page.addInitScript(({ key, codexEnv }) => {
         window.localStorage.setItem(
           key,
           JSON.stringify({
@@ -89,7 +96,6 @@ describe('dialog artifact consistency', () => {
         );
       }, { key: STORAGE_KEY, codexEnv: fakeAgents.codex.env });
 
-      const page = await context.newPage();
       page.setDefaultNavigationTimeout(T.xlong);
       await page.goto('/', { waitUntil: 'domcontentloaded' });
       await waitForLoadingToClear(page);
@@ -169,7 +175,7 @@ describe('dialog artifact consistency', () => {
         rawHtml,
         runId,
       });
-    });
+    }, { env: { OD_WEB_OUTPUT_MODE: 'server' } });
   }, 180_000);
 });
 
@@ -181,10 +187,10 @@ function assertAssistantMessage(
 
 async function expectWorkspaceReady(page: Page) {
   await waitForLoadingToClear(page);
-  await playwrightExpect(page).toHaveURL(/\/projects\//);
-  await playwrightExpect(page.getByTestId('chat-composer')).toBeVisible({ timeout: T.long });
-  await playwrightExpect(page.getByTestId('chat-composer-input')).toBeVisible({ timeout: T.long });
-  await playwrightExpect(page.getByTestId('file-workspace')).toBeVisible({ timeout: T.long });
+  await cdpExpect(page).toHaveURL(/\/projects\//);
+  await cdpExpect(page.getByTestId('chat-composer')).toBeVisible({ timeout: T.long });
+  await cdpExpect(page.getByTestId('chat-composer-input')).toBeVisible({ timeout: T.long });
+  await cdpExpect(page.getByTestId('file-workspace')).toBeVisible({ timeout: T.long });
 }
 
 async function waitForLoadingToClear(page: Page) {
@@ -195,11 +201,11 @@ async function waitForLoadingToClear(page: Page) {
 async function sendPrompt(page: Page, prompt: string) {
   const input = page.getByTestId('chat-composer-input');
   const sendButton = page.getByTestId('chat-send');
-  await playwrightExpect(input).toBeVisible({ timeout: 5_000 });
+  await cdpExpect(input).toBeVisible({ timeout: 5_000 });
   await input.click();
   await input.fill(prompt);
-  await playwrightExpect(input).toHaveText(prompt);
-  await playwrightExpect(sendButton).toBeEnabled();
+  await cdpExpect(input).toHaveText(prompt);
+  await cdpExpect(sendButton).toBeEnabled();
   const responsePromise = page.waitForResponse((response) => {
     const url = new URL(response.url());
     return url.pathname === '/api/runs' && response.request().method() === 'POST';

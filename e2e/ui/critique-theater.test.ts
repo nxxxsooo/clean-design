@@ -1,3 +1,4 @@
+import { captureVisualTarget } from '@/cdp/visual';
 /**
  * Critique Theater end-to-end coverage (Phase 11).
  *
@@ -27,7 +28,7 @@
  *   3. The visual-regression cases stay parked at the per-test level via
  *      `test.fixme`, because their PNG baselines are not yet committed.
  *      The follow-up that lands the baselines flips those four lines to
- *      `test` and runs Playwright with `--update-snapshots` on first run.
+ *      `test` and runs CDP with `--update-snapshots` on first run.
  *      Suite-level activation does not block on that follow-up.
  *
  * Determinism boundary: the daemon owns project state (creation, metadata,
@@ -36,9 +37,9 @@
  * same critique frames for the same screenshot baseline.
  */
 
-import { expect, test } from '@/playwright/suite';
-import type { Page, Route } from '@playwright/test';
-import { routeAgents } from '@/playwright/mock-factory';
+import { expect, test } from '@/cdp/suite';
+import type { Page, Route } from '@/cdp/browser';
+import { routeAgents } from '@/cdp/mock-factory';
 
 const STORAGE_KEY = 'clean-design:config';
 
@@ -177,7 +178,7 @@ async function stubInterruptEndpoint(page: Page): Promise<void> {
  * Create a project through the real daemon and return to the caller a
  * URL the page can navigate to. The daemon owns the project row;
  * `stubProjectEvents` overrides only the SSE channel. Project ids are
- * scoped per test so concurrent Playwright workers do not collide.
+ * scoped per test so concurrent CDP workers do not collide.
  */
 async function seedProject(page: Page, slug: string): Promise<string> {
   const projectId = `e2e-critique-${slug}-${Date.now()}`;
@@ -257,25 +258,20 @@ test.describe('Critique Theater e2e (Phase 11)', () => {
     await expect(stage.getByRole('button', { name: 'Interrupt' })).toBeVisible();
   });
 
-  // Visual regression at three viewports. Parked per-test until the
-  // baseline-seeding follow-up commits the first PNGs via
-  // `playwright test --update-snapshots`. The four cases stay visible
-  // to `--list` so the suite count does not flap when they activate.
+  // The three visual cases remain parked pending a baseline for each viewport.
   for (const vp of [
     { width: 375, height: 720, label: 'mobile' },
     { width: 768, height: 1024, label: 'tablet' },
     { width: 1280, height: 800, label: 'desktop' },
   ]) {
-    test.fixme(`[P2] visual regression - shipped state @ ${vp.label}`, async ({ page }) => {
+    test.skip(`[P2] visual regression - shipped state @ ${vp.label}`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await stubProjectEvents(page, FULL_TRANSCRIPT);
       const projectId = await seedProject(page, `visual-${vp.label}`);
       await page.goto(`/projects/${projectId}`);
       await expect(page.getByText('Shipped')).toBeVisible({ timeout: 5_000 });
-      await expect(page.locator('.theater-collapsed')).toHaveScreenshot(
-        `theater-shipped-${vp.label}.png`,
-        { animations: 'disabled' },
-      );
+      await expect(page.locator('.theater-collapsed')).toBeVisible();
+      await captureVisualTarget(page, `theater-shipped-${vp.label}`, page.locator('.theater-collapsed'));
     });
   }
 });

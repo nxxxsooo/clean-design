@@ -1,6 +1,6 @@
-import { expect, test } from '@/playwright/suite';
-import type { Page } from '@playwright/test';
-import { routeAgents } from '@/playwright/mock-factory';
+import { expect, test } from '@/cdp/suite';
+import type { Page } from '@/cdp/browser';
+import { routeAgents } from '@/cdp/mock-factory';
 import { T } from '@/timeouts';
 
 // Regression (0.14.1 acceptance): scroll the home view so the composer card
@@ -11,8 +11,6 @@ import { T } from '@/timeouts';
 // topbar is opaque chrome: content scrolling underneath must stay behind it
 // in every composer state, while the composer's popovers still need to paint
 // above the static home content below the card.
-
-test.describe.configure({ timeout: T.xlong });
 
 const STORAGE_KEY = 'clean-design:config';
 
@@ -77,7 +75,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('[P1] sticky topbar chips stay above the composer card while its switcher popover is open', async ({
+test('[P1] sticky topbar chips stay above the composer card while its switcher popover is open', { timeout: T.xlong }, async ({
   page,
 }) => {
   // Narrow enough that the centered 720px composer card horizontally overlaps
@@ -171,7 +169,7 @@ test('[P1] sticky topbar chips stay above the composer card while its switcher p
   ).toEqual([]);
 });
 
-test('[P1] nested model picker stays inside the visible area below the sticky topbar', async ({
+test('[P1] nested model picker stays inside the visible area below the sticky topbar', { timeout: T.xlong }, async ({
   page,
 }) => {
   await openNestedModelPicker(page);
@@ -195,7 +193,7 @@ test('[P1] nested model picker stays inside the visible area below the sticky to
   expect(geometry!.popoverBottom).toBeLessThanOrEqual(geometry!.viewportHeight - 8);
 });
 
-test('[P1] nested model picker follows the visible anchor and closes after it exits', async ({
+test('[P1] nested model picker follows the visible anchor and closes after it exits', { timeout: T.xlong }, async ({
   page,
 }) => {
   await openNestedModelPicker(page);

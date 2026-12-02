@@ -59,7 +59,7 @@ COMP="$OD_PROJECT_DIR/$COMP_REL"
 #    meta.json, index.html with GSAP CDN + window.__timelines.main
 #    already registered). This runs in your shell — pure file copy,
 #    no Chrome, no network beyond the npx cache.
-npx hyperframes init "$COMP" --example blank --skip-skills --non-interactive
+HYPERFRAMES_NO_TELEMETRY=1 npx hyperframes@0.10.8 init "$COMP" --example blank --skip-skills --non-interactive
 
 # 3. Edit ONLY $COMP/index.html — change `data-duration` on the root
 #    if you need a non-default length, swap the placeholder palette
@@ -129,8 +129,8 @@ The lighter HF subcommands you CAN still run from your own shell
 Reserve the daemon dispatch for `render`/`inspect`/`preview` (anything
 Chrome-bound). After authoring the composition under `.hyperframes-cache/`,
 render it by calling `"$OD_NODE_BIN" "$OD_BIN" media generate --surface video --model hyperframes-html --composition-dir <rel>`.
-The daemon runs the Chrome-bound HyperFrames render outside your shell
-sandbox and streams progress back to you. Do not run `npx hyperframes render`
+The daemon runs HyperFrames with installed Google Chrome in a temporary
+profile and streams progress back to you. It does not download a browser. Do not run `npx hyperframes render`
 yourself.
 
 **Do NOT** drop `hyperframes.json` / `meta.json` / `index.html` in the
@@ -424,8 +424,11 @@ When no `visual-style.md` or animation direction is provided, follow [house-styl
 `hyperframes inspect` runs the composition in headless Chrome, seeks through the timeline, and maps visual layout issues with timestamps, selectors, bounding boxes, and fix hints. Run it after `lint` and `validate`:
 
 ```bash
-npx hyperframes inspect
-npx hyperframes inspect --json
+export HYPERFRAMES_BROWSER_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+# On Linux set HYPERFRAMES_BROWSER_PATH=/usr/bin/google-chrome.
+test -x "$HYPERFRAMES_BROWSER_PATH" || exit 1
+export HYPERFRAMES_NO_TELEMETRY=1 PUPPETEER_SKIP_DOWNLOAD=true
+npx hyperframes@0.10.8 inspect --json
 ```
 
 Failures usually mean text is spilling out of a bubble/card, a fixed-size label is clipping dynamic copy, or text has moved off the canvas. Fix by increasing container size or padding, reducing font size or letter spacing, adding a real `max-width` so text wraps inside the container, or using `window.__hyperframes.fitTextFontSize(...)` for dynamic copy.

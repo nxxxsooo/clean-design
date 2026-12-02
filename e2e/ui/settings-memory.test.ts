@@ -1,13 +1,11 @@
-import { expect, test } from '@/playwright/suite';
-import { ensureRailOpen } from '@/playwright/rail';
-import { routeAgents } from '@/playwright/mock-factory';
-import type { Locator, Page } from '@playwright/test';
-import { openSettingsDialog } from '../lib/playwright/app.js';
+import { expect, test } from '@/cdp/suite';
+import { ensureRailOpen } from '@/cdp/rail';
+import { routeAgents } from '@/cdp/mock-factory';
+import type { Locator, Page } from '@/cdp/browser';
+import { openSettingsDialog } from '../lib/cdp/app.js';
 
 const STORAGE_KEY = 'clean-design:config';
 const OPEN_SETTINGS_LABEL = /Open settings|打开设置|開啟設定/i;
-
-test.describe.configure({ timeout: 30_000 });
 
 function baseConfig(): Record<string, unknown> {
   return {
@@ -122,7 +120,7 @@ async function openMemoryAddDialog(
 }
 
 test.describe('Settings Memory and Automations flows', () => {
-  test('[P1] renders the new Memory information architecture with source tabs, saved stats, and tree summaries', async ({ page }) => {
+  test('[P1] renders the new Memory information architecture with source tabs, saved stats, and tree summaries', { timeout: 30_000 }, async ({ page }) => {
     await seedSettingsBase(page);
 
     await page.route('**/api/memory', async (route) => {
@@ -288,7 +286,7 @@ test.describe('Settings Memory and Automations flows', () => {
     await expect(memoryTree.getByText('Weekly launch brief')).toBeVisible();
   });
 
-  test('[P1] edits and deletes saved memory while keeping type filters and counts in sync', async ({ page }) => {
+  test('[P1] edits and deletes saved memory while keeping type filters and counts in sync', { timeout: 30_000 }, async ({ page }) => {
     await seedSettingsBase(page);
 
     let entries = [
@@ -459,7 +457,7 @@ test.describe('Settings Memory and Automations flows', () => {
     await expect(dialog.getByRole('button', { name: 'Feedback 1' })).toBeVisible();
   });
 
-  test('[P1] creates a memory entry and keeps it visible after reopening settings', async ({ page }) => {
+  test('[P1] creates a memory entry and keeps it visible after reopening settings', { timeout: 30_000 }, async ({ page }) => {
     await seedSettingsBase(page);
 
     let enabled = true;
@@ -559,7 +557,7 @@ test.describe('Settings Memory and Automations flows', () => {
     await expect(reopened.getByText('Persistent rendering preferences')).toBeVisible();
   });
 
-  test('[P1] disables memory injection and keeps the disabled banner after reopening settings', async ({ page }) => {
+  test('[P1] disables memory injection and keeps the disabled banner after reopening settings', { timeout: 30_000 }, async ({ page }) => {
     await seedSettingsBase(page);
 
     let enabled = true;
@@ -613,7 +611,7 @@ test.describe('Settings Memory and Automations flows', () => {
     await expect(reopened.locator('.memory-disabled-banner')).toBeVisible();
   });
 
-  test('[P1] toggles Learn from chats and keeps the setting after reopening Memory', async ({ page }) => {
+  test('[P1] toggles Learn from chats and keeps the setting after reopening Memory', { timeout: 30_000 }, async ({ page }) => {
     await seedSettingsBase(page);
 
     let enabled = true;
@@ -693,7 +691,7 @@ test.describe('Settings Memory and Automations flows', () => {
     ).not.toBeChecked();
   });
 
-  test('[P1] refreshes and clears extraction history from Saved memory', async ({ page }) => {
+  test('[P1] refreshes and clears extraction history from Saved memory', { timeout: 30_000 }, async ({ page }) => {
     await seedSettingsBase(page);
 
     await page.addInitScript(() => {
@@ -785,7 +783,7 @@ test.describe('Settings Memory and Automations flows', () => {
     await expect(dialog.getByText('Remember I prefer dense dashboards')).toHaveCount(0);
   });
 
-  test('[P1] keeps the memory editor open when creating a memory entry fails', async ({ page }) => {
+  test('[P1] keeps the memory editor open when creating a memory entry fails', { timeout: 30_000 }, async ({ page }) => {
     await seedSettingsBase(page);
 
     await page.route('**/api/memory', async (route) => {

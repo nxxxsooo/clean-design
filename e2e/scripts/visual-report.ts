@@ -137,7 +137,7 @@ async function comparePr(options: ParsedArgs): Promise<void> {
       {
         name: 'visual-capture',
         status: 'failed',
-        error: `No PNG screenshots found in ${screenshotsDir}. Check the Playwright capture logs for details.`,
+        error: `No PNG screenshots found in ${screenshotsDir}. Check the CDP capture logs for details.`,
       },
     ];
     await writeFile(commentOut, renderComment({ compared, headSha, baseSha }));
@@ -154,7 +154,7 @@ async function comparePr(options: ParsedArgs): Promise<void> {
         {
           name: 'visual-capture',
           status: 'failed',
-          error: `Playwright capture completed with outcome '${captureOutcome}'. Partial screenshots may be shown below.`,
+          error: `CDP capture completed with outcome '${captureOutcome}'. Partial screenshots may be shown below.`,
         },
       ];
 

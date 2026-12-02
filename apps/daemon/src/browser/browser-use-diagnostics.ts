@@ -15,7 +15,6 @@ export function isBrowserUseRequested(...values: unknown[]): boolean {
   return values.some((value) => (
     typeof value === 'string' &&
     (
-      /(^|\s)@agent-browser(\s|$)/.test(value) ||
       value.includes('Browser tab context:') ||
       value.includes('Use the selected Clean Design Browser tab as the bound target.')
     )

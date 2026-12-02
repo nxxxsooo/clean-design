@@ -32,7 +32,7 @@ export function FirstArtifactHint() {
   }, []);
   // Anchor below the preview's action toolbar wherever it currently sits —
   // tab strips above it vary per layout, so a hardcoded offset can land ON
-  // the toolbar and occlude its controls (caught by the Playwright critical
+  // the toolbar and occlude its controls (caught by the Chrome CDP critical
   // suite). Re-measured on resize; falls back to the chrome-height estimate
   // when no viewer toolbar is mounted.
   const rootRef = useRef<HTMLDivElement | null>(null);

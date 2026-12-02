@@ -1,6 +1,6 @@
-import { expect } from '@playwright/test';
-import type { Locator } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { expect } from './browser.ts';
+import type { Locator } from './browser.ts';
+import type { Page } from './browser.ts';
 
 /**
  * The entry nav rail is collapsed by default; its destinations

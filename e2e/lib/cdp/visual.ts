@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test';
-import type { Locator, Page, Route } from '@playwright/test';
+import { expect } from './browser.ts';
+import type { Locator, Page, Route } from './browser.ts';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { fulfillAgentsRoute } from './mock-factory.js';
@@ -699,7 +699,7 @@ export async function scrollVisualLocatorIntoStableView(
 
 export async function waitForVisualStable(page: Page): Promise<void> {
   // The app shell owns long-lived SSE channels such as /api/memory/events, so
-  // Playwright's networkidle state never represents visual readiness here.
+  // CDP's networkidle state never represents visual readiness here.
   await waitForVisualFrameAssets(page);
   await waitForVisualLayoutStable(page);
 }

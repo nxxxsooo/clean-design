@@ -19,12 +19,6 @@ export const TH_SKILL_COPY: Record<string, { description?: string; examplePrompt
     examplePrompt:
       'สร้างซีเควนซ์ editorial HyperFrames สามหน้าในสไตล์ dark haute-couture: ตัวอักษร serif ระดับพรีเมียม สีเน้น magenta ทรานซิชันบทที่หรูหรา และเกรนเชิงภาพยนตร์ ให้แต่ละหน้าความยาวไม่เกิน 3 วินาที',
   },
-  'agent-browser': {
-    description:
-      'CLI สำหรับการทำงานอัตโนมัติบนเบราว์เซอร์สำหรับ AI agent ใช้เมื่อผู้ใช้ต้องการตรวจสอบ\nทดสอบ หรือทำงานอัตโนมัติกับพฤติกรรมของเบราว์เซอร์: นำทางหน้าเว็บ กรอกฟอร์ม\nคลิกปุ่ม จับภาพหน้าจอ ดึงข้อมูลหน้าเว็บ อ่านบริบทของแท็บเบราว์เซอร์ Clean Design\nที่เลือก ทดสอบเว็บแอป dogfooding พรีวิว Clean Design\nQA การไล่หาบั๊ก หรือทบทวนคุณภาพของแอป แนะนำให้ใช้ URL พรีวิว Clean Design\nในเครื่อง เว้นแต่ผู้ใช้จะขอให้เรียกดูภายนอกอย่างชัดเจน',
-    examplePrompt:
-      'CLI สำหรับการทำงานอัตโนมัติบนเบราว์เซอร์สำหรับ AI agent',
-  },
   'ai-music-album': {
     description:
       'การผลิตอัลบั้มเพลง AI แบบครบวงจร — แนวคิด การร่างเนื้อเพลง การจัดลำดับแทร็ก และการส่งออก มีประโยชน์สำหรับการทดลองอัลบั้มอินดี้และซาวด์แทร็กของแบรนด์',
@@ -723,9 +717,9 @@ export const TH_SKILL_COPY: Record<string, { description?: string; examplePrompt
   },
   'screenshots-marketing': {
     description:
-      'สร้างภาพหน้าจอสำหรับการตลาดด้วย Playwright เหมาะสำหรับภาพ hero ของ landing page, ภาพหน้าจอสำหรับ App Store และภาพประกอบ changelog',
+      'สร้างภาพหน้าจอสำหรับการตลาดด้วย Chrome CDP เหมาะสำหรับภาพ hero ของ landing page, ภาพหน้าจอสำหรับ App Store และภาพประกอบ changelog',
     examplePrompt:
-      'สร้างภาพหน้าจอสำหรับการตลาดด้วย Playwright',
+      'สร้างภาพหน้าจอสำหรับการตลาดด้วย Chrome CDP',
   },
   'shadcn-ui': {
     description:

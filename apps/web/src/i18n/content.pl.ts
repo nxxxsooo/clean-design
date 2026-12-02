@@ -19,12 +19,6 @@ export const PL_SKILL_COPY: Record<string, { description?: string; examplePrompt
     examplePrompt:
       'Stwórz trzystronicową sekwencję edytorską w HyperFrames w ciemnym stylu haute couture: premium typografia szeryfowa, magenta jako akcent, eleganckie przejścia między rozdziałami i filmowe ziarno. Każdą stronę utrzymaj poniżej 3 sekund.',
   },
-  'agent-browser': {
-    description:
-      'CLI do automatyzacji przeglądarki dla agentów AI. Użyj, gdy użytkownik potrzebuje sprawdzić,\nprzetestować lub zautomatyzować zachowanie przeglądarki: nawigację po stronach, wypełnianie formularzy,\nklikanie przycisków, robienie zrzutów ekranu, wyodrębnianie danych ze strony, odczytywanie wybranego\nkontekstu karty przeglądarki w Clean Design, testowanie aplikacji webowych, dogfooding podglądów Clean Design,\nQA, polowanie na błędy lub przegląd jakości aplikacji. Preferuj lokalne adresy URL podglądu Clean Design,\nchyba że użytkownik wyraźnie poprosi o przeglądanie zewnętrzne.',
-    examplePrompt:
-      'CLI do automatyzacji przeglądarki dla agentów AI.',
-  },
   'ai-music-album': {
     description:
       'Produkcja albumu muzycznego AI w pełnym cyklu — koncepcja, pisanie tekstów, układ utworów i eksport. Przydatne do niezależnych eksperymentów albumowych i ścieżek dźwiękowych marek.',
@@ -723,9 +717,9 @@ export const PL_SKILL_COPY: Record<string, { description?: string; examplePrompt
   },
   'screenshots-marketing': {
     description:
-      'Generuj zrzuty ekranu marketingowe za pomocą Playwright. Przydatne do głównych ujęć landing page, zrzutów ekranu do App Store oraz wizualizacji w changelogu.',
+      'Generuj zrzuty ekranu marketingowe za pomocą Chrome CDP. Przydatne do głównych ujęć landing page, zrzutów ekranu do App Store oraz wizualizacji w changelogu.',
     examplePrompt:
-      'Generuj zrzuty ekranu marketingowe za pomocą Playwright.',
+      'Generuj zrzuty ekranu marketingowe za pomocą Chrome CDP.',
   },
   'shadcn-ui': {
     description:

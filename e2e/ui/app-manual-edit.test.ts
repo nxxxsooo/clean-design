@@ -1,14 +1,12 @@
-import { expect, test } from '@/playwright/suite';
-import { openNewProjectModal as openNewProjectModalFromProjects } from '@/playwright/rail';
-import { routeAgents } from '@/playwright/mock-factory';
-import { clickDeckNextSlide, clickDeckPreviousSlide, openAllProjectFiles } from '@/playwright/workspace';
-import type { Page } from '@playwright/test';
+import { expect, test } from '@/cdp/suite';
+import { openNewProjectModal as openNewProjectModalFromProjects } from '@/cdp/rail';
+import { routeAgents } from '@/cdp/mock-factory';
+import { clickDeckNextSlide, clickDeckPreviousSlide, openAllProjectFiles } from '@/cdp/workspace';
+import type { Page } from '@/cdp/browser';
 import { T } from '@/timeouts';
 
 const STORAGE_KEY = 'clean-design:config';
 const ACTIVE_ARTIFACT_PREVIEW_SELECTOR = '[data-testid="artifact-preview-frame"]:visible, [data-testid="artifact-preview-frame-url-load"]:visible, [data-testid="artifact-preview-frame-srcdoc"]:visible, [data-testid="live-artifact-preview-frame"]:visible';
-
-test.describe.configure({ timeout: T.long });
 
 function artifactPreview(page: Page) {
   return page.locator(ACTIVE_ARTIFACT_PREVIEW_SELECTOR).first();
@@ -55,7 +53,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('[P0] manual edit inspector previews and persists page and selected element styles', async ({ page }) => {
+test('[P0] manual edit inspector previews and persists page and selected element styles', { timeout: T.long }, async ({ page }) => {
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'Manual edit smoke');
   await seedHtmlArtifact(page, projectId, 'manual-edit.html', manualEditHtml());
@@ -126,7 +124,7 @@ test('[P0] manual edit inspector previews and persists page and selected element
   await expect(page.getByRole('button', { name: /^Download$/ })).toBeVisible();
 });
 
-test('[P0] manual edit mode preserves preview actions after style edits', async ({ page }) => {
+test('[P0] manual edit mode preserves preview actions after style edits', { timeout: T.long }, async ({ page }) => {
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'Manual edit smoke');
   await seedHtmlArtifact(page, projectId, 'manual-edit.html', manualEditHtml());
@@ -163,7 +161,7 @@ async function selectPreviewElementThroughBridge(
   // for a beat (`setTimeout(postTargets, 0)` in edit-mode/bridge.ts), and the
   // preview iframe can still settle (srcDoc swap / target re-emit) at the moment we
   // click. That occasionally swallows the first click, which then hangs on
-  // Playwright's post-click stability check until the 30s test timeout. Retry the
+  // CDP's post-click stability check until the 30s test timeout. Retry the
   // click until the element is actually marked selected, with a short per-attempt
   // timeout so a single dropped click rides through the settle window instead of
   // failing the whole run.
@@ -174,7 +172,7 @@ async function selectPreviewElementThroughBridge(
   await expect(page.locator('.manual-edit-modal')).toContainText(section);
 }
 
-test('[P0] @critical preview toolbar keeps download, comment, and zoom actions reachable', async ({ page }) => {
+test('[P0] @critical preview toolbar keeps download, comment, and zoom actions reachable', { timeout: T.long }, async ({ page }) => {
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'Preview toolbar smoke');
   await seedHtmlArtifact(page, projectId, 'toolbar-preview.html', manualEditHtml());
@@ -209,8 +207,7 @@ test('[P0] @critical preview toolbar keeps download, comment, and zoom actions r
   await expect(zoomButton).toHaveText('150%');
 });
 
-test('[P1] preview toolbar exports PDF and PPTX through the daemon contracts', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P1] preview toolbar exports PDF and PPTX through the daemon contracts', { timeout: 60_000 }, async ({ page }) => {
 
   await routeMockAgents(page);
   const projectId = await createProjectViaApi(page, 'Preview export contract');
@@ -281,8 +278,7 @@ test('[P1] preview toolbar exports PDF and PPTX through the daemon contracts', a
   });
 });
 
-test('[P1] powered WebGL HTML artifacts open through the isolated preview route', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P1] powered WebGL HTML artifacts open through the isolated preview route', { timeout: 60_000 }, async ({ page }) => {
 
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'Powered WebGL preview smoke');
@@ -303,8 +299,7 @@ test('[P1] powered WebGL HTML artifacts open through the isolated preview route'
   await expect(frame.getByTestId('powered-status')).toContainText(/isolated|not-isolated/);
 });
 
-test('[P1] HTML preview toolbar exposes screenshot, comments, mark, and edit workflows', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P1] HTML preview toolbar exposes screenshot, comments, mark, and edit workflows', { timeout: 60_000 }, async ({ page }) => {
 
   await page.addInitScript(() => {
     class TestClipboardItem {
@@ -391,8 +386,7 @@ test('[P1] HTML preview toolbar exposes screenshot, comments, mark, and edit wor
   await expect(page.getByRole('button', { name: /^Save$/ })).toBeVisible();
 });
 
-test('[P1] draw annotation composer floats near the selected mark and can be queued', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P1] draw annotation composer floats near the selected mark and can be queued', { timeout: 60_000 }, async ({ page }) => {
 
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'Draw composer position smoke');
@@ -516,7 +510,7 @@ async function selectStyleRowInput(
   return row;
 }
 
-test('[P0] manual edit mode keeps deck navigation available for deck-shaped HTML', async ({ page }) => {
+test('[P0] manual edit mode keeps deck navigation available for deck-shaped HTML', { timeout: T.long }, async ({ page }) => {
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'Manual edit deck smoke');
   await seedDeckArtifact(page, projectId, 'manual-deck.html', 'Manual Deck', ['Slide One', 'Slide Two']);
@@ -529,7 +523,7 @@ test('[P0] manual edit mode keeps deck navigation available for deck-shaped HTML
   await expect(frame.getByText('Slide Two')).toBeVisible();
 });
 
-test('[P0] deck host navigation advances one slide when the deck also handles slide messages', async ({ page }) => {
+test('[P0] deck host navigation advances one slide when the deck also handles slide messages', { timeout: T.long }, async ({ page }) => {
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'Deck keyboard single step');
   await seedDeckArtifact(
@@ -550,7 +544,7 @@ test('[P0] deck host navigation advances one slide when the deck also handles sl
   await expect(frame.getByText('Slide Three')).toBeHidden();
 });
 
-test('[P0] focused deck keyboard navigation advances one slide when the deck handles keys', async ({ page }) => {
+test('[P0] focused deck keyboard navigation advances one slide when the deck handles keys', { timeout: T.long }, async ({ page }) => {
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'Deck iframe keyboard single step');
   await seedDeckArtifact(
@@ -572,7 +566,7 @@ test('[P0] focused deck keyboard navigation advances one slide when the deck han
   await expect(frame.getByText('Slide Three')).toBeHidden();
 });
 
-test('[P0] deck host navigation works when deck content only mentions slide messages', async ({ page }) => {
+test('[P0] deck host navigation works when deck content only mentions slide messages', { timeout: T.long }, async ({ page }) => {
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'Deck protocol text');
   await seedDeckArtifact(
@@ -594,7 +588,7 @@ test('[P0] deck host navigation works when deck content only mentions slide mess
   await expect(frame.getByText('Slide One')).toBeHidden();
 });
 
-test('[P0] deck host counter stays synced when a self-handling deck stops slide messages', async ({ page }) => {
+test('[P0] deck host counter stays synced when a self-handling deck stops slide messages', { timeout: T.long }, async ({ page }) => {
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'Deck stopped message sync');
   await seedDeckArtifact(
@@ -625,8 +619,8 @@ test('[P0] deck host counter stays synced when a self-handling deck stops slide 
   await expect(frame.locator('#deck-cur')).toHaveText('01');
 });
 
-test('[P0] history version deck keyboard navigation advances the displayed preview before iframe click', async ({ page }) => {
-  test.setTimeout(T.xlong);
+test('[P0] history version deck keyboard navigation advances the displayed preview before iframe click', { timeout: T.xlong }, async ({ page }) => {
+
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'History deck keyboard');
   const fileName = 'history-keyboard-deck.html';
@@ -695,8 +689,7 @@ test('[P0] history version deck keyboard navigation advances the displayed previ
   await expect(historyFrame.locator('#deck-cur')).toHaveText('01');
 });
 
-
-test('[P0] simple deck keeps the active slide stable in preview-only mode', async ({ page }) => {
+test('[P0] simple deck keeps the active slide stable in preview-only mode', { timeout: T.long }, async ({ page }) => {
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'Simple deck navigation state');
   await seedDeckArtifact(page, projectId, 'simple-deck.html', 'Simple Deck', ['Slide One', 'Slide Two', 'Slide Three']);
@@ -715,7 +708,7 @@ test('[P0] simple deck keeps the active slide stable in preview-only mode', asyn
   await expect(frame.getByText('Slide Three')).toBeVisible();
 });
 
-test('[P0] @critical HTML viewer stays rendered without a code toggle', async ({ page }) => {
+test('[P0] @critical HTML viewer stays rendered without a code toggle', { timeout: T.long }, async ({ page }) => {
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'HTML preview toggle regression');
   await seedHtmlArtifact(
@@ -744,7 +737,7 @@ test('[P0] @critical HTML viewer stays rendered without a code toggle', async ({
   ).toBeVisible();
 });
 
-test('[P0] @critical edited HTML file restores selected tab and preview after reload', async ({ page }) => {
+test('[P0] @critical edited HTML file restores selected tab and preview after reload', { timeout: T.long }, async ({ page }) => {
   await routeMockAgents(page);
   const projectId = await createEmptyProject(page, 'File edit restore smoke');
   await seedHtmlArtifact(page, projectId, 'restore-edit.html', manualEditHtml());
@@ -829,7 +822,7 @@ async function createEmptyProject(page: Page, name: string): Promise<string> {
 
 async function createProjectViaApi(page: Page, name: string): Promise<string> {
   await gotoEntryHome(page);
-  const id = `playwright-export-${Date.now()}`;
+  const id = `cdp-export-${Date.now()}`;
   const response = await page.request.post('/api/projects', {
     data: {
       id,

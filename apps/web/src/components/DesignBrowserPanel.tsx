@@ -720,7 +720,7 @@ export function browserUsePrompt(action: BrowserUseAction, context: BrowserUsePr
   const browserFilePath = context.browserFilePath?.trim();
   const resolvedDir = context.resolvedDir?.trim();
   return [
-    '@agent-browser',
+    'Use Chrome DevTools MCP or CDP against installed Google Chrome.',
     '',
     'Use the selected Clean Design Browser tab as the bound target.',
     'Browser tab context:',

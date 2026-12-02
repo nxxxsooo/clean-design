@@ -22,7 +22,7 @@ Keep internal `@open-design/*` package scopes and `OD_*` development variables u
 - `packages/sidecar-proto`, `packages/sidecar`, `packages/platform`: IPC protocol, sidecar runtime, and OS primitives.
 - `tools/dev`: local development lifecycle.
 - `tools/pack`: local Apple Silicon package, install, inspection, and cleanup workflow.
-- `e2e`: user-level Playwright coverage.
+- `e2e`: user-level CDP coverage.
 
 The marketing site, cloud release publisher, and update fixture server are intentionally absent.
 
@@ -89,5 +89,5 @@ consumes the DMG, so `--to app` alone produces a bundle that must be copied manu
 - Keep `src/` source-only and tests in each package's sibling `tests/` directory.
 - Preserve namespace-scoped data, log, runtime, cache, IPC, and process-stamp paths. Ports are transport details, never persistence identity.
 - Use the narrowest affected tests during iteration, then run `pnpm guard` and `pnpm typecheck` before a checkpoint commit.
-- Playwright UI automation belongs under `e2e/ui/`.
+- CDP UI automation belongs under `e2e/ui/`.
 - Do not make the repository public or create `v0.1.0` until the documented scrub and acceptance gate passes.

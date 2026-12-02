@@ -1,9 +1,7 @@
-import { applyStandardMocks } from '@/playwright/mock-factory';
-import { expect, test } from '@/playwright/suite';
+import { applyStandardMocks } from '@/cdp/mock-factory';
+import { expect, test } from '@/cdp/suite';
 import { T } from '@/timeouts';
-import type { Page } from '@playwright/test';
-
-test.describe.configure({ timeout: T.long });
+import type { Page } from '@/cdp/browser';
 
 test.beforeEach(async ({ page }) => {
   await applyStandardMocks(page);
@@ -18,7 +16,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('[P1] completed handoff remains available when clipboard copy fails', async ({ page }) => {
+test('[P1] completed handoff remains available when clipboard copy fails', { timeout: T.long }, async ({ page }) => {
   const { projectId, conversationId } = await createProject(page);
   await seedHtmlArtifact(page, projectId);
   const packetPath = '/Users/test/Handoffs/browser-handoff/20260810-120000-abcd1234';

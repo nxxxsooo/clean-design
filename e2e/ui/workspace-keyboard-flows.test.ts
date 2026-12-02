@@ -1,8 +1,8 @@
-import { expect, test } from '@/playwright/suite';
-import { ensureRailOpen, openNewProjectModal as openNewProjectModalFromProjects } from '@/playwright/rail';
-import { expectAllProjectFilesActive, expectAllProjectFilesInactive, openAllProjectFiles } from '@/playwright/workspace';
-import type { Locator, Page, Response } from '@playwright/test';
-import { applyStandardMocks } from '@/playwright/mock-factory';
+import { expect, test } from '@/cdp/suite';
+import { ensureRailOpen, openNewProjectModal as openNewProjectModalFromProjects } from '@/cdp/rail';
+import { expectAllProjectFilesActive, expectAllProjectFilesInactive, openAllProjectFiles } from '@/cdp/workspace';
+import type { Locator, Page, Response } from '@/cdp/browser';
+import { applyStandardMocks } from '@/cdp/mock-factory';
 
 const CHAT_PANEL_WIDTH_STORAGE_KEY = 'open-design.project.chatPanelWidth';
 
@@ -436,7 +436,6 @@ test('[P1] quick switcher can switch from a design file tab back to a generated 
     })
     .toContain('Quick Switcher Artifact');
 });
-
 
 async function createProject(
   page: Page,

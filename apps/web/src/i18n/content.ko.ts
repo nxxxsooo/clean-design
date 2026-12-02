@@ -19,12 +19,6 @@ export const KO_SKILL_COPY: Record<string, { description?: string; examplePrompt
     examplePrompt:
       '다크 오트 쿠튀르 스타일의 3페이지 HyperFrames 에디토리얼 시퀀스를 만들어 주세요: 프리미엄 세리프 타이포그래피, 마젠타 강조색, 우아한 챕터 트랜지션, 시네마틱 그레인. 각 페이지는 3초 미만으로 유지하세요.',
   },
-  'agent-browser': {
-    description:
-      'AI 에이전트를 위한 브라우저 자동화 CLI. 사용자가 브라우저 동작을\n검사, 테스트 또는 자동화해야 할 때 사용하세요: 페이지 탐색, 양식 작성,\n버튼 클릭, 스크린샷 촬영, 페이지 데이터 추출, 선택된\nClean Design 브라우저 탭 컨텍스트 읽기, 웹 앱 테스트, Clean Design\n미리보기 도그푸딩, QA, 버그 헌트, 또는 앱 품질 검토. 사용자가 명시적으로\n외부 브라우징을 요청하지 않는 한 로컬 Clean Design 미리보기 URL을 우선하세요.',
-    examplePrompt:
-      'AI 에이전트를 위한 브라우저 자동화 CLI.',
-  },
   'ai-music-album': {
     description:
       '전체 라이프사이클 AI 음악 앨범 제작 — 콘셉트, 가사 초안 작성, 트랙 시퀀싱, 내보내기. 인디 앨범 실험과 브랜드 사운드트랙에 유용합니다.',
@@ -723,9 +717,9 @@ export const KO_SKILL_COPY: Record<string, { description?: string; examplePrompt
   },
   'screenshots-marketing': {
     description:
-      'Playwright로 마케팅 스크린샷을 생성합니다. 랜딩 페이지 히어로 샷, App Store 스크린샷, 체인지로그 시각 자료에 유용합니다.',
+      'Chrome CDP로 마케팅 스크린샷을 생성합니다. 랜딩 페이지 히어로 샷, App Store 스크린샷, 체인지로그 시각 자료에 유용합니다.',
     examplePrompt:
-      'Playwright로 마케팅 스크린샷을 생성합니다.',
+      'Chrome CDP로 마케팅 스크린샷을 생성합니다.',
   },
   'shadcn-ui': {
     description:

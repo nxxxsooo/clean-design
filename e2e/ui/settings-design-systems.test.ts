@@ -1,6 +1,6 @@
-import { expect, test } from '@/playwright/suite';
-import type { Page, Route } from '@playwright/test';
-import { openSettingsDialog } from '../lib/playwright/app.js';
+import { expect, test } from '@/cdp/suite';
+import type { Page, Route } from '@/cdp/browser';
+import { openSettingsDialog } from '../lib/cdp/app.js';
 
 const STORAGE_KEY = 'clean-design:config';
 

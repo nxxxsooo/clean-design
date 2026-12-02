@@ -19,12 +19,6 @@ export const HU_SKILL_COPY: Record<string, { description?: string; examplePrompt
     examplePrompt:
       'Hozz létre egy háromoldalas HyperFrames szerkesztőségi szekvenciát sötét haute-couture stílusban: prémium talpas tipográfia, magenta kiemelés, elegáns fejezetátmenetek és filmszerű szemcsézettség. Minden oldal legyen 3 másodpercnél rövidebb.',
   },
-  'agent-browser': {
-    description:
-      'Böngészőautomatizálási CLI AI-ügynököknek. Akkor használd, ha a felhasználónak böngészőviselkedést kell\nvizsgálnia, tesztelnie vagy automatizálnia: oldalak navigálása, űrlapok kitöltése,\ngombok kattintása, képernyőképek készítése, oldaladatok kinyerése, a kiválasztott\nClean Design böngészőfül-kontextus olvasása, webalkalmazások tesztelése, Clean Design\nelőnézetek dogfoodingja, QA, hibavadászat vagy alkalmazásminőség áttekintése. Részesítsd előnyben a helyi Clean Design\nelőnézeti URL-eket, hacsak a felhasználó kifejezetten nem kér külső böngészést.',
-    examplePrompt:
-      'Böngészőautomatizálási CLI AI-ügynököknek.',
-  },
   'ai-music-album': {
     description:
       'Teljes életciklusú AI zenei albumgyártás — koncepció, szövegírás, számok sorrendbe rendezése és exportálás. Hasznos indie album kísérletekhez és márka-soundtrackekhez.',
@@ -723,9 +717,9 @@ export const HU_SKILL_COPY: Record<string, { description?: string; examplePrompt
   },
   'screenshots-marketing': {
     description:
-      'Marketinges képernyőképek generálása Playwrighttal. Hasznos landing-page hero-képekhez, App Store-képernyőképekhez és changelog-vizuálokhoz.',
+      'Marketinges képernyőképek generálása Chrome CDPtal. Hasznos landing-page hero-képekhez, App Store-képernyőképekhez és changelog-vizuálokhoz.',
     examplePrompt:
-      'Marketinges képernyőképek generálása Playwrighttal.',
+      'Marketinges képernyőképek generálása Chrome CDPtal.',
   },
   'shadcn-ui': {
     description:

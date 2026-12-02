@@ -6,7 +6,7 @@
 
 **Architecture:** The Clean Design repository owns the visual-source HTML, renderer, three canonical README assets, and bilingual README structure. The existing `mjshao-portfolio/.worktrees/clean-design-launch` worktree receives versioned delivery derivatives, the standalone HTML composition, and the MDX project record. The two repositories commit and publish independently, but share one verified fact set and one asset lineage.
 
-**Tech Stack:** Node.js 24, pnpm 10.33.2, Playwright 1.60 through the existing `e2e` workspace, HTML/CSS/SVG, ImageMagick/cwebp, GitHub Flavored Markdown and Markdown API, Next.js 15, Once UI MDX, Vercel, Playwright CLI.
+**Tech Stack:** Node.js 24, pnpm 10.33.2, installed Google Chrome via the `e2e` CDP launcher, HTML/CSS/SVG, ImageMagick/cwebp, GitHub Flavored Markdown and Markdown API, Next.js 15, Once UI MDX, Vercel, Chrome DevTools MCP.
 
 ## Global Constraints
 
@@ -37,7 +37,7 @@ The user subsequently identified the exact Act II and Act III masters in the app
 - Create `docs/assets/launch/source/agent-workflow.html` — Act II runtime-to-canvas-to-handoff composition.
 - Create `docs/assets/launch/source/artifact-world.html` — Act III format-world composition.
 - Create `docs/assets/launch/source/social-preview.html` — dedicated 2:1 share-card composition derived from Act I, not a landing screenshot.
-- Create `scripts/render-clean-design-public-visuals.ts` — resolve the existing `e2e` Playwright dependency, render named stages, and invoke `cwebp` or ImageMagick for delivery formats.
+- Create `scripts/render-clean-design-public-visuals.ts` — use the existing `e2e` CDP launcher, render named stages, and invoke `cwebp` or ImageMagick for delivery formats.
 - Create `scripts/render-clean-design-public-visuals.test.ts` — verify source IDs, local asset lineage, forbidden baked copy, output dimensions, and file decode.
 - Create `docs/assets/launch/clean-design-product-proof-v2.webp` — canonical Act I README delivery.
 - Create `docs/assets/launch/clean-design-agent-workflow-v2.webp` — canonical Act II README delivery.
@@ -73,7 +73,7 @@ The user subsequently identified the exact Act II and Act III masters in the app
 - Create: `docs/assets/launch/clean-design-product-proof-v2.webp`
 
 **Interfaces:**
-- Consumes: `docs/assets/launch/clean-design-home.webp` as the factual product capture; `e2e/package.json` as the Playwright module-resolution anchor.
+- Consumes: `docs/assets/launch/clean-design-home.webp` as the factual product capture; `e2e/package.json` as the CDP launcher dependency manifest.
 - Produces: `renderStage({ source, selector, png, output, width, height, format })` in the renderer and a 1600×900 WebP with the selector `[data-export="product-proof"]`.
 
 - [ ] **Step 1: Write the failing source-contract test**
@@ -124,29 +124,7 @@ Keep the real screen at least 72% of the canvas width, raise its contrast, and r
 
 - [ ] **Step 4: Implement the deterministic renderer**
 
-Create `scripts/render-clean-design-public-visuals.ts`. Resolve Playwright from the existing `e2e` package and render a selector to PNG before converting to WebP:
-
-```js
-import { createRequire } from 'node:module';
-import { execFile } from 'node:child_process';
-import { mkdir } from 'node:fs/promises';
-import { promisify } from 'node:util';
-
-const requireFromE2e = createRequire(new URL('../e2e/package.json', import.meta.url));
-const { chromium } = requireFromE2e('@playwright/test');
-const execFileAsync = promisify(execFile);
-
-export async function renderStage({ source, selector, png, output, width, height, format = 'webp' }) {
-  await mkdir(new URL('../.cache/public-visuals/', import.meta.url), { recursive: true });
-  const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
-  await page.goto(new URL(source, import.meta.url).href);
-  await page.locator(selector).screenshot({ path: png, type: 'png' });
-  await browser.close();
-  if (format === 'webp') await execFileAsync('cwebp', ['-quiet', '-q', '84', png, '-o', output]);
-  else await execFileAsync('magick', [png, '-strip', '-colorspace', 'sRGB', '-quality', '88', output]);
-}
-```
+Use `scripts/render-clean-design-public-visuals.ts` with installed Google Chrome over CDP. It renders the named stage at its documented dimensions, captures the selector to PNG, then converts it to WebP or JPEG.
 
 The executable entry renders Act I to `docs/assets/launch/clean-design-product-proof-v2.webp`. Keep temporary PNGs under `.cache/public-visuals/`, which is already excluded as a dot-directory by the user's global Git ignore.
 
@@ -440,7 +418,7 @@ Expected: all required paths and both language promises match; Next.js build PAS
 
 - [ ] **Step 10: Visually verify the local landing**
 
-Serve the production build and use Playwright at `1440×1000` and `390×844`. Verify English and Chinese, keyboard focus, language persistence, reduced motion, no horizontal overflow, direct download, GitHub link, and full-width legibility of all three images.
+Serve the production build and use Chrome DevTools MCP at `1440×1000` and `390×844`. Verify English and Chinese, keyboard focus, language persistence, reduced motion, no horizontal overflow, direct download, GitHub link, and full-width legibility of all three images.
 
 - [ ] **Step 11: Commit the standalone landing refresh**
 
@@ -549,7 +527,7 @@ Push `codex/clean-design-launch` to `origin/main` as a fast-forward. Use the rep
 
 - [ ] **Step 8: Verify the two canonical website URLs**
 
-Use Playwright against:
+Use Chrome DevTools MCP against:
 
 - `https://mjshao.fun/clean-design/`;
 - `https://mjshao.fun/work/clean-design`.

@@ -1,36 +1,13 @@
 import { execFile } from 'node:child_process';
 import { mkdir, rm } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
+import { launchChrome } from '../e2e/lib/cdp/chrome.ts';
 
 const execFileAsync = promisify(execFile);
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cacheDir = resolve(repoRoot, '.cache/public-visuals');
-const requireFromE2e = createRequire(new URL('../e2e/package.json', import.meta.url));
-
-interface ScreenshotLocator {
-  screenshot(options: { path: string; type: 'png' }): Promise<unknown>;
-}
-
-interface RenderPage {
-  goto(url: string, options: { waitUntil: 'load' }): Promise<unknown>;
-  waitForFunction(expression: string): Promise<unknown>;
-  evaluate(expression: string): Promise<unknown>;
-  locator(selector: string): ScreenshotLocator;
-}
-
-interface RenderBrowser {
-  newPage(options: { viewport: { width: number; height: number }; deviceScaleFactor: number }): Promise<RenderPage>;
-  close(): Promise<void>;
-}
-
-interface ChromiumLauncher {
-  launch(options: { headless: boolean }): Promise<RenderBrowser>;
-}
-
-const { chromium } = requireFromE2e('@playwright/test') as { chromium: ChromiumLauncher };
 
 type VisualFormat = 'webp' | 'jpeg';
 
@@ -81,14 +58,17 @@ const targets: Record<string, RenderTarget> = {
 export async function renderStage({ source, selector, output, width, height, format = 'webp' }: RenderTarget) {
   await mkdir(cacheDir, { recursive: true });
   const png = resolve(cacheDir, `${selector.replace(/[^a-z0-9]+/gi, '-')}.png`);
-  const browser = await chromium.launch({ headless: true });
+  const browser = await launchChrome();
 
   try {
-    const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+    const page = await browser.newPage();
+    await page.setViewport({ width, height, deviceScaleFactor: 1 });
     await page.goto(pathToFileURL(source).href, { waitUntil: 'load' });
     await page.waitForFunction('Array.from(document.images).every((image) => image.complete)');
     await page.evaluate('document.fonts.ready');
-    await page.locator(selector).screenshot({ path: png, type: 'png' });
+    const target = await page.waitForSelector(selector, { visible: true });
+    if (!target) throw new Error(`Render target missing: ${selector}`);
+    await target.screenshot({ path: png, type: 'png' });
   } finally {
     await browser.close();
   }

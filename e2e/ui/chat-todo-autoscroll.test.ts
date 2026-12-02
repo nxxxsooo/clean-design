@@ -1,13 +1,13 @@
-import { expect, test } from '@/playwright/suite';
-import type { Page } from '@playwright/test';
-import { routeAgents } from '@/playwright/mock-factory';
+import { expect, test } from '@/cdp/suite';
+import type { Page } from '@/cdp/browser';
+import { routeAgents } from '@/cdp/mock-factory';
 
 // Verifies that the chat-log stays pinned to the bottom when its inline
 // conversation TodoCard grows (scenario A) and that a deliberate scroll-up is
 // not overridden by a subsequent TodoWrite snapshot (scenario B).
 //
 // jsdom cannot exercise ResizeObserver or real flex-layout geometry, so these
-// assertions must run in a real browser via Playwright. The Vitest unit spec
+// assertions must run in a real browser via CDP. The Vitest unit spec
 // in apps/web/tests/components/chat-todo-autoscroll.test.tsx confirms that
 // inline message growth is observed; this spec confirms that the resulting
 // scroll behaviour is correct end-to-end.
@@ -243,13 +243,12 @@ async function growInlineTodoCard(page: Page, extraPx: number) {
 }
 
 test.describe('chat pane autoscroll on inline TodoCard growth', () => {
-  test.describe.configure({ timeout: 45_000 });
 
   test.beforeEach(async ({ page }) => {
     await seedAppConfig(page);
   });
 
-  test('[P2] scenario A: pinned user stays at bottom after inline TodoCard grows', async ({
+  test('[P2] scenario A: pinned user stays at bottom after inline TodoCard grows', { timeout: 45_000 }, async ({
     page,
   }) => {
     const { projectId, conversationId } = await seedProjectWithTodos(page, {
@@ -313,7 +312,7 @@ test.describe('chat pane autoscroll on inline TodoCard growth', () => {
     ).toBeLessThan(20);
   });
 
-  test('[P2] scenario B: user scroll-up is preserved when inline TodoCard grows', async ({
+  test('[P2] scenario B: user scroll-up is preserved when inline TodoCard grows', { timeout: 45_000 }, async ({
     page,
   }) => {
     const { projectId, conversationId } = await seedProjectWithTodos(page, {

@@ -5,7 +5,7 @@ description: |
   browser. Use when a brand-extraction project opens with a site in the Browser
   tab, or when the user asks to "extract a brand", "pull the brand from <url>",
   "get the colors/fonts/logo from this site", or build a brand/design system
-  from a reference website. Pairs with the agent-browser tool for measurement
+  from a reference website. Pairs with Chrome DevTools MCP for measurement
   and pauses for the user when an anti-bot wall blocks the page.
 triggers:
   - "extract a brand"
@@ -33,7 +33,7 @@ Turn a live website into a complete, machine-consumable **Brand Kit** —
 identity, semantic color palette, typography, voice — by **measuring** the real
 page, not guessing from memory. This is the methodology behind a brand-extraction
 project: the target site is open in a secondary in-app **Browser** tab, and you
-drive it with the `agent-browser` tool.
+drive it with Chrome DevTools MCP.
 
 ### The live kit page (`brand.html`)
 
@@ -62,11 +62,11 @@ hallucinated kits happen.
 
 ### 1. Measure (drive the open Browser tab)
 
-Use `agent-browser` against the **selected** browser tab (its URL/title are in
-your run context — treat "this page" / "the site" as that tab):
+Use Chrome DevTools MCP (or a CDP script with an isolated profile) to inspect
+the URL from the selected Browser tab context:
 
-1. `agent-browser get url` / `get title` to confirm the target.
-2. `agent-browser snapshot` before extracting anything.
+1. Confirm the page URL and title.
+2. Take a DOM or accessibility snapshot before extracting anything.
 3. Harvest the real design language from the DOM/CSS, not the screenshot alone:
    - **Colors** — frequency-rank color literals and resolve the seven semantic
      roles: `background`, `surface`, `foreground`, `muted`, `border`, `accent`,
@@ -125,7 +125,7 @@ the user to clear it by hand in the Browser tab:
 ```
 
 Then end the turn. When the user submits the form, re-run
-`agent-browser snapshot` on the now-unblocked tab and resume measuring. Never
+a DOM snapshot on the now-unblocked tab and resume measuring. Never
 attempt to solve CAPTCHAs or bypass the wall yourself. If the user picks
 "Skip", fall back to your knowledge of the brand's public identity and clearly
 mark each such value `(from brand knowledge)` in its `usage`/`notes`.

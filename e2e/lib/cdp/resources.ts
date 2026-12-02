@@ -1,4 +1,4 @@
-import { playwrightUiScenarios } from '../../resources/playwright.ts';
+import { cdpUiScenarios } from '../../resources/cdp.ts';
 
 export type ScenarioKind = 'prototype' | 'deck' | 'hyperframes' | 'image' | 'audio' | 'template' | 'workspace';
 
@@ -66,5 +66,5 @@ export interface UiScenario {
 }
 
 export function automatedUiScenarios(): UiScenario[] {
-  return playwrightUiScenarios.filter((scenario) => scenario.automated);
+  return cdpUiScenarios.filter((scenario) => scenario.automated);
 }

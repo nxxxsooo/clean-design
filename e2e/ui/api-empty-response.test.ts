@@ -1,12 +1,10 @@
-import { expect, test } from '@/playwright/suite';
-import { fulfillAgentsRoute } from '@/playwright/mock-factory';
-import { openNewProjectModal as openNewProjectModalFromProjects } from '@/playwright/rail';
-import type { Page } from '@playwright/test';
+import { expect, test } from '@/cdp/suite';
+import { fulfillAgentsRoute } from '@/cdp/mock-factory';
+import { openNewProjectModal as openNewProjectModalFromProjects } from '@/cdp/rail';
+import type { Page } from '@/cdp/browser';
 import { T } from '@/timeouts';
 
 const STORAGE_KEY = 'clean-design:config';
-
-test.describe.configure({ timeout: T.xlong });
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((key) => {
@@ -58,7 +56,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('[P0] @critical API empty stream shows No output instead of Done', async ({ page }) => {
+test('[P0] @critical API empty stream shows No output instead of Done', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/runs', async (route) => {
     if (route.request().method() !== 'POST') {
       await route.continue();

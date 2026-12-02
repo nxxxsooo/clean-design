@@ -11,7 +11,7 @@ import { checkDesignSystemComponentFixtureReport } from "./check-components-fixt
 import { checkDesignSystemFlagParity } from "./check-design-system-flag-parity.ts";
 import { checkComponentsManifestExtraction } from "./check-components-manifest-extraction.ts";
 import { checkPluginPreviewManifest } from "./check-plugin-preview-manifest.ts";
-import { validatePlaywrightSuiteTopology } from "../e2e/lib/playwright/suites.ts";
+import { validateCDPSuiteTopology } from "../e2e/lib/cdp/suites.ts";
 import {
   checkDesignSystemA1RequiredTokens,
   checkDesignSystemA2DefaultsParity,
@@ -25,7 +25,7 @@ import { collectCssHardcodedColorMatches, cssWideAndSpecialColorKeywords, realNa
 
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const allowedE2eScripts = new Set([
-  "e2e/scripts/playwright.ts",
+  "e2e/scripts/cdp.ts",
   "e2e/scripts/visual-report.ts",
 ]);
 
@@ -106,12 +106,12 @@ const residualAllowedPathPrefixes = [
   "apps/web/.next/",
   "apps/web/out/",
   "generated/",
-  "e2e/playwright-report/",
+  "e2e/cdp-report/",
   "e2e/reports/html/",
-  "e2e/reports/playwright-html-report/",
+  "e2e/reports/cdp-html-report/",
   "e2e/reports/test-results/",
   "e2e/ui/.od-data/",
-  "e2e/ui/reports/playwright-html-report/",
+  "e2e/ui/reports/cdp-html-report/",
   "e2e/ui/reports/test-results/",
   "e2e/ui/test-results/",
   // Vendored upstream HyperFrames helper scripts (design template).
@@ -670,8 +670,8 @@ async function checkE2eLayout(): Promise<boolean> {
       repositoryPath === "e2e/package.json" ||
       repositoryPath === "e2e/tsconfig.json" ||
       repositoryPath === "e2e/vitest.config.ts" ||
-      repositoryPath === "e2e/playwright.config.ts" ||
-      repositoryPath === "e2e/playwright.visual.config.ts" ||
+      repositoryPath === "e2e/cdp.config.ts" ||
+      repositoryPath === "e2e/cdp.visual.config.ts" ||
       repositoryPath === "e2e/AGENTS.md"
     ) {
       continue;
@@ -694,7 +694,7 @@ async function checkE2eLayout(): Promise<boolean> {
     if (repositoryPath.startsWith("e2e/ui/")) {
       const relativePath = repositoryPath.slice("e2e/ui/".length);
       if (relativePath.includes("/") || !/\.test\.ts$/.test(repositoryPath)) {
-        violations.push(`${repositoryPath} -> e2e UI files must be flat Playwright *.test.ts files under ui/`);
+        violations.push(`${repositoryPath} -> e2e UI files must be flat CDP *.test.ts files under ui/`);
       }
       continue;
     }
@@ -730,7 +730,7 @@ async function checkE2eLayout(): Promise<boolean> {
     return false;
   }
 
-  console.log("E2E layout check passed: Vitest, Playwright UI, resources, lib, and scripts stay in their lanes.");
+  console.log("E2E layout check passed: Vitest, CDP UI, resources, lib, and scripts stay in their lanes.");
   return true;
 }
 
@@ -741,8 +741,8 @@ async function checkWebTestLayout(): Promise<boolean> {
   const webTestsRoot = path.join(repoRoot, "apps", "web", "tests");
 
   for (const repositoryPath of await collectRepositoryFiles(webTestsRoot, webTestSkippedDirectories)) {
-    if (repositoryPath.startsWith("apps/web/tests/vitest/") || repositoryPath.startsWith("apps/web/tests/playwright/")) {
-      violations.push(`${repositoryPath} -> web tests should stay lightweight under apps/web/tests/ without vitest/playwright nesting`);
+    if (repositoryPath.startsWith("apps/web/tests/vitest/") || repositoryPath.startsWith("apps/web/tests/cdp/")) {
+      violations.push(`${repositoryPath} -> web tests should stay lightweight under apps/web/tests/ without vitest/cdp nesting`);
       continue;
     }
 
@@ -1251,12 +1251,12 @@ async function checkStylePolicy(): Promise<boolean> {
 async function checkCiTopology(): Promise<boolean> {
   const ciWorkflow = await readFile(path.join(repoRoot, ".github/workflows/ci.yml"), "utf8");
   const errors = [
-    ...validatePlaywrightSuiteTopology(),
+    ...validateCDPSuiteTopology(),
     ...[
       "run: node --experimental-strip-types scripts/scopes.ts github-output",
       "pull-requests: read",
       'OD_E2E_VITEST_MAX_WORKERS: "2"',
-      'OD_PLAYWRIGHT_WORKERS: "1"',
+      'OD_CDP_WORKERS: "1"',
       "ci_mode: ${{ steps.detect.outputs.ci_mode }}",
       "ui_p0_validation_required: ${{ steps.detect.outputs.ui_p0_validation_required }}",
       "run_ui_p0: ${{ steps.detect.outputs.run_ui_p0 }}",
@@ -1265,7 +1265,7 @@ async function checkCiTopology(): Promise<boolean> {
       "include: ${{ fromJSON(needs.scopes.outputs.ui_p0_matrix) }}",
       "include: ${{ fromJSON(needs.scopes.outputs.visual_matrix) }}",
       "needs.scopes.outputs.run_ui_p0 == 'true'",
-      "pnpm -C e2e exec tsx scripts/playwright.ts run-ui-group ${{ matrix.shard }}",
+      "pnpm -C e2e exec tsx scripts/cdp.ts run-ui-group ${{ matrix.shard }}",
     ]
       .filter((needle) => !ciWorkflow.includes(needle))
       .map((needle) => `.github/workflows/ci.yml is missing ${needle}`),
@@ -1277,7 +1277,7 @@ async function checkCiTopology(): Promise<boolean> {
     return false;
   }
 
-  console.log("CI topology check passed: scopes, Playwright suites, and workflow matrices stay aligned.");
+  console.log("CI topology check passed: scopes, CDP suites, and workflow matrices stay aligned.");
   return true;
 }
 

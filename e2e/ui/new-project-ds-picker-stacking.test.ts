@@ -1,7 +1,7 @@
-import { expect, test } from '@/playwright/suite';
-import type { Page } from '@playwright/test';
-import { openNewProjectModal } from '@/playwright/rail';
-import { routeAgents } from '../lib/playwright/mock-factory.js';
+import { expect, test } from '@/cdp/suite';
+import type { Page } from '@/cdp/browser';
+import { openNewProjectModal } from '@/cdp/rail';
+import { routeAgents } from '../lib/cdp/mock-factory.js';
 
 // Regression: the New Project → Prototype "Design system" dropdown opened but
 // the form sections below it (Target platforms, Companion surfaces, Fidelity,

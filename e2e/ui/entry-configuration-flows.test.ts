@@ -1,12 +1,10 @@
-import { expect, test } from '@/playwright/suite';
-import { openNewProjectModal } from '@/playwright/rail';
-import { routeAgents } from '@/playwright/mock-factory';
+import { expect, test } from '@/cdp/suite';
+import { openNewProjectModal } from '@/cdp/rail';
+import { routeAgents } from '@/cdp/mock-factory';
 import { T } from '@/timeouts';
-import type { Page } from '@playwright/test';
+import type { Page } from '@/cdp/browser';
 
 const STORAGE_KEY = 'clean-design:config';
-
-test.describe.configure({ timeout: T.xlong });
 
 const IMAGE_TEMPLATE = {
   id: 'editorial-poster',
@@ -54,7 +52,7 @@ test.beforeEach(async ({ page }) => {
   ]);
 });
 
-test('[P1] prompt template retry preserves the edited body in project metadata', async ({ page }) => {
+test('[P1] prompt template retry preserves the edited body in project metadata', { timeout: T.xlong }, async ({ page }) => {
   let detailRequests = 0;
   await page.route('**/api/prompt-templates', async (route) => {
     await route.fulfill({ json: { promptTemplates: [IMAGE_TEMPLATE] } });

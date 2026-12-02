@@ -1,18 +1,16 @@
-import { expect, test } from '@/playwright/suite';
-import type { Page } from '@playwright/test';
-import { applyStandardMocks } from '@/playwright/mock-factory';
-import { expectAllProjectFilesActive, openAllProjectFiles } from '@/playwright/workspace';
+import { expect, test } from '@/cdp/suite';
+import type { Page } from '@/cdp/browser';
+import { applyStandardMocks } from '@/cdp/mock-factory';
+import { expectAllProjectFilesActive, openAllProjectFiles } from '@/cdp/workspace';
 import { T } from '@/timeouts';
 
 const ACTIVE_ARTIFACT_PREVIEW_SELECTOR = '[data-testid="artifact-preview-frame"]:visible, [data-testid="artifact-preview-frame-url-load"]:visible, [data-testid="artifact-preview-frame-srcdoc"]:visible, [data-testid="live-artifact-preview-frame"]:visible';
-
-test.describe.configure({ timeout: 30_000 });
 
 test.beforeEach(async ({ page }) => {
   await applyStandardMocks(page);
 });
 
-test('[P1] assistant project file links open workspace tabs instead of new browser windows', async ({ page }) => {
+test('[P1] assistant project file links open workspace tabs instead of new browser windows', { timeout: 30_000 }, async ({ page }) => {
   const { projectId, conversationId } = await seedProjectWithAssistantFileLink(page);
 
   await page.goto(`/projects/${projectId}/conversations/${conversationId}`, { waitUntil: 'domcontentloaded' });

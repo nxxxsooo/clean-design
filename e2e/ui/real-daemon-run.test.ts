@@ -1,13 +1,13 @@
-import { expect, test } from '@/playwright/suite';
-import { openNewProjectModal as openNewProjectModalFromProjects } from '@/playwright/rail';
-import { runErrorCard } from '@/playwright/chat';
-import { openAllProjectFiles } from '@/playwright/workspace';
-import type { Locator, Page, Request, Response } from '@playwright/test';
+import { expect, test } from '@/cdp/suite';
+import { openNewProjectModal as openNewProjectModalFromProjects } from '@/cdp/rail';
+import { runErrorCard } from '@/cdp/chat';
+import { openAllProjectFiles } from '@/cdp/workspace';
+import type { Locator, Page, Request, Response } from '@/cdp/browser';
 import {
   createFakeAgentRuntimes,
   FAKE_AGENT_RUNTIME_IDS,
-} from '@/playwright/fake-agents';
-import type { FakeAgentId } from '@/playwright/fake-agents';
+} from '@/cdp/fake-agents';
+import type { FakeAgentId } from '@/cdp/fake-agents';
 import { T } from '@/timeouts';
 
 const STORAGE_KEY = 'clean-design:config';
@@ -43,7 +43,6 @@ test.beforeAll(async () => {
 });
 
 test.beforeEach(async ({ page }) => {
-  test.setTimeout(T.xlong);
 
   await resetDaemonAppConfig(page);
 
@@ -73,7 +72,7 @@ test.afterEach(async ({ page }) => {
   await resetDaemonAppConfig(page);
 });
 
-test('[P0] real daemon run streams, persists, and previews an artifact', async ({ page }) => {
+test('[P0] real daemon run streams, persists, and previews an artifact', { timeout: T.xlong }, async ({ page }) => {
   await page.goto('/');
   await createProject(page, 'Real daemon run smoke');
   await expectWorkspaceReady(page);
@@ -103,7 +102,7 @@ test('[P0] real daemon run streams, persists, and previews an artifact', async (
   await expectProjectFileToContain(page, projectId, GENERATED_FILE, GENERATED_HEADING);
 });
 
-test('[P0] real daemon run persists an artifact streamed across multiple chunks', async ({ page }) => {
+test('[P0] real daemon run persists an artifact streamed across multiple chunks', { timeout: T.xlong }, async ({ page }) => {
   await page.goto('/');
   await createProject(page, 'Chunked daemon run smoke');
   await expectWorkspaceReady(page);
@@ -118,7 +117,7 @@ test('[P0] real daemon run persists an artifact streamed across multiple chunks'
   await expectProjectFileToContain(page, projectId, CHUNKED_FILE, CHUNKED_HEADING);
 });
 
-test('[P0] real daemon run surfaces process/parser errors in chat', async ({ page }) => {
+test('[P0] real daemon run surfaces process/parser errors in chat', { timeout: T.xlong }, async ({ page }) => {
   await page.goto('/');
   await createProject(page, 'Daemon error smoke');
   await expectWorkspaceReady(page);
@@ -129,7 +128,7 @@ test('[P0] real daemon run surfaces process/parser errors in chat', async ({ pag
   await expect(runErrorCard(page)).toContainText('intentional fake codex failure');
 });
 
-test('[P0] real daemon run classifies a Claude mid-stream socket drop as a retryable connection error', async ({ page }) => {
+test('[P0] real daemon run classifies a Claude mid-stream socket drop as a retryable connection error', { timeout: T.xlong }, async ({ page }) => {
   await page.goto('/');
   await createProject(page, 'Daemon socket-drop smoke', 'claude');
   await expectWorkspaceReady(page);
@@ -145,7 +144,7 @@ test('[P0] real daemon run classifies a Claude mid-stream socket drop as a retry
   });
 });
 
-test('[P0] real daemon run supports a follow-up turn in the same project', async ({ page }) => {
+test('[P0] real daemon run supports a follow-up turn in the same project', { timeout: T.xlong }, async ({ page }) => {
   await page.goto('/');
   await createProject(page, 'Daemon follow-up smoke');
   await expectWorkspaceReady(page);
@@ -165,7 +164,7 @@ test('[P0] real daemon run supports a follow-up turn in the same project', async
   await expectProjectFileToContain(page, projectId, FOLLOW_UP_FILE, 'Generated after an earlier daemon turn.');
 });
 
-test('[P1] real daemon run treats an in-place artifact edit as produced work', async ({ page }) => {
+test('[P1] real daemon run treats an in-place artifact edit as produced work', { timeout: T.xlong }, async ({ page }) => {
   await page.goto('/');
   await createProject(page, 'Daemon artifact edit smoke', 'claude');
   await expectWorkspaceReady(page);
@@ -224,7 +223,7 @@ test('[P1] real daemon run treats an in-place artifact edit as produced work', a
   await expect(versionsDialog.getByRole('option')).toHaveCount(3);
 });
 
-test('[P1] Plan mode daemon run creates, opens, and restores an editable markdown plan', async ({ page }) => {
+test('[P1] Plan mode daemon run creates, opens, and restores an editable markdown plan', { timeout: T.xlong }, async ({ page }) => {
   await page.goto('/');
   await createProject(page, 'Plan mode markdown smoke');
   await expectWorkspaceReady(page);
@@ -257,8 +256,8 @@ test('[P1] Plan mode daemon run creates, opens, and restores an editable markdow
 // writes the HTML as a project file (Write tool, no inline artifact echo) and
 // then touches the plan document again. The viewer must auto-open the
 // generated HTML instead of staying on the markdown plan.
-test('[P1] Plan mode generation turn auto-opens the generated HTML file', async ({ page }) => {
-  test.setTimeout(120_000);
+test('[P1] Plan mode generation turn auto-opens the generated HTML file', { timeout: 120_000 }, async ({ page }) => {
+
   await page.goto('/');
   await createProject(page, 'Plan mode html auto-open smoke', 'claude');
   await expectWorkspaceReady(page);
@@ -293,8 +292,8 @@ test('[P1] Plan mode generation turn auto-opens the generated HTML file', async 
 // file — the viewer must still re-focus the regenerated HTML. Uses the codex
 // fake runtime (no tool_use events, like most CLI protocols) so the per-write
 // auto-open path cannot mask the turn-end selection.
-test('[P1] Plan mode regeneration re-opens the existing generated HTML file', async ({ page }) => {
-  test.setTimeout(120_000);
+test('[P1] Plan mode regeneration re-opens the existing generated HTML file', { timeout: 120_000 }, async ({ page }) => {
+
   await page.goto('/');
   await createProject(page, 'Plan mode html regen smoke');
   await expectWorkspaceReady(page);
@@ -328,7 +327,7 @@ test('[P1] Plan mode regeneration re-opens the existing generated HTML file', as
   await expect(htmlTab).toHaveAttribute('aria-selected', 'true', { timeout: 15_000 });
 });
 
-test('[P0] real daemon run restores a delayed artifact turn after reload', async ({ page }) => {
+test('[P0] real daemon run restores a delayed artifact turn after reload', { timeout: T.xlong }, async ({ page }) => {
   await page.goto('/');
   await createProject(page, 'Delayed daemon reload smoke');
   await expectWorkspaceReady(page);
@@ -354,8 +353,7 @@ test('[P0] real daemon run restores a delayed artifact turn after reload', async
   });
 });
 
-test('[P1] real daemon run reconnects after reload while the run is still active', async ({ page }) => {
-  test.setTimeout(90_000);
+test('[P1] real daemon run reconnects after reload while the run is still active', { timeout: 90_000 }, async ({ page }) => {
 
   await page.goto('/');
   await createProject(page, 'Running daemon reload smoke');
@@ -388,8 +386,7 @@ test('[P1] real daemon run reconnects after reload while the run is still active
 // run is still active and then reattaches, the artifact write must complete and
 // be recorded on the assistant message.  The bug manifests as producedFiles
 // being empty even after runStatus reaches succeeded.
-test('[P1] artifact persistence survives page reload during an active real daemon run', async ({ page }) => {
-  test.setTimeout(120_000);
+test('[P1] artifact persistence survives page reload during an active real daemon run', { timeout: 120_000 }, async ({ page }) => {
 
   await page.goto('/');
   await createProject(page, 'Running daemon reload smoke');
@@ -459,7 +456,7 @@ test('[P1] artifact persistence survives page reload during an active real daemo
   await expect(artifactPreviewFrame(page).getByRole('heading', { name: SLOW_RELOAD_HEADING })).toBeVisible({ timeout: 15_000 });
 });
 
-test('[P1] real daemon run survives reload before the create response reaches the browser', async ({ page }) => {
+test('[P1] real daemon run survives reload before the create response reaches the browser', { timeout: T.xlong }, async ({ page }) => {
   await page.goto('/');
   await createProject(page, 'Delayed daemon create-response reload smoke');
   await expectWorkspaceReady(page);
@@ -480,7 +477,7 @@ test('[P1] real daemon run survives reload before the create response reaches th
   });
 });
 
-test('[P0] empty daemon output fails cleanly, persists after reload, and does not leave ghost files', async ({ page }) => {
+test('[P0] empty daemon output fails cleanly, persists after reload, and does not leave ghost files', { timeout: T.xlong }, async ({ page }) => {
   await page.goto('/');
   await createProject(page, 'Empty daemon failure smoke');
   await expectWorkspaceReady(page);
@@ -505,7 +502,7 @@ test('[P0] empty daemon output fails cleanly, persists after reload, and does no
   expect(await listProjectFiles(page, projectId)).toEqual([]);
 });
 
-test('[P0] separate projects keep daemon artifacts isolated across recent-project navigation', async ({ page }) => {
+test('[P0] separate projects keep daemon artifacts isolated across recent-project navigation', { timeout: T.xlong }, async ({ page }) => {
   await page.goto('/');
   await createProject(page, 'Real daemon isolation alpha');
   await expectWorkspaceReady(page);
@@ -537,7 +534,7 @@ test('[P0] separate projects keep daemon artifacts isolated across recent-projec
   expect((await listProjectFiles(page, beta.projectId)).map((file) => file.name)).toEqual([FOLLOW_UP_FILE]);
 });
 
-test('[P0] real daemon run previews an artifact from a fake OpenCode runtime', async ({ page }) => {
+test('[P0] real daemon run previews an artifact from a fake OpenCode runtime', { timeout: T.xlong }, async ({ page }) => {
   await createProject(page, 'Fake OpenCode runtime smoke', 'opencode');
   await expectWorkspaceReady(page);
 
@@ -554,7 +551,7 @@ test('[P0] real daemon run previews an artifact from a fake OpenCode runtime', a
   await expectProjectFileToContain(page, projectId, fileName, heading);
 });
 
-test('[P1] BYOK OpenCode run is blocked before spawn when provider config is missing', async ({ page }) => {
+test('[P1] BYOK OpenCode run is blocked before spawn when provider config is missing', { timeout: T.xlong }, async ({ page }) => {
   await createByokOpenCodeProject(page, 'BYOK OpenCode missing provider smoke');
   await expectWorkspaceReady(page);
 
@@ -590,11 +587,10 @@ test('[P1] BYOK OpenCode run is blocked before spawn when provider config is mis
   expect(await listProjectFiles(page, projectId)).toEqual([]);
 });
 
-test('[P0] real daemon run supports fake non-Codex runtime protocols', async ({ page }) => {
-  test.setTimeout(180_000);
+test('[P0] real daemon run supports fake non-Codex runtime protocols', { timeout: 180_000 }, async ({ page }) => {
 
   for (const agentId of FAKE_AGENT_RUNTIME_IDS) {
-    await test.step(agentId, async () => {
+    await (async () => {
       await configureFakeAgent(page, agentId);
       const projectId = `fake-runtime-${agentId}-${Date.now()}`.replace(/[^A-Za-z0-9._-]/g, '-');
       const { conversationId } = await createProjectViaApi(page, projectId, `Fake ${agentId} runtime smoke`);
@@ -608,7 +604,7 @@ test('[P0] real daemon run supports fake non-Codex runtime protocols', async ({ 
         message: `Fake runtime smoke for ${agentId}`,
         expectedOutput: expectedArtifact,
       });
-    });
+    })();
   }
 });
 

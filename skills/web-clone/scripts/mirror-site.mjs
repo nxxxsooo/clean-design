@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises";
 #!/usr/bin/env node
 // mirror-site.mjs — 把"静态构建站"(Astro / Vite SSG / Hugo 等)的部署资产整套镜像下来，做 1:1 忠实复刻。
 // 原理: 这类站的"真源码"不在 GitHub，但部署出来的静态资产(HTML + bundle + CSS + 运行时 fetch 的
@@ -13,7 +14,7 @@
 //       后续手工: 自托管锁域名字体(典型 Typekit @import) → 改写 CSS @import 为本地 → 删追踪 → 从 site/ 作 web 根服务。
 //       完整配方见 references/static-mirror.md。
 
-import { loadPlaywright, launchChromium } from "./lib/playwright-loader.mjs";
+import { launchChrome, openPage } from "./lib/chrome.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -61,30 +62,28 @@ const siteDir = path.join(path.resolve(args.out), "site");
 fs.mkdirSync(siteDir, { recursive: true });
 
 const responses = new Map(); // url -> {status, type, ct}
-const pw = loadPlaywright();
-const browser = await launchChromium(pw.chromium);
-const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-const page = await ctx.newPage();
+const browser = await launchChrome();
+const page = await openPage(browser);
 page.on("response", (resp) => {
   try {
     const h = resp.headers();
-    responses.set(resp.url(), { status: resp.status(), type: resp.request().resourceType(), ct: h["content-type"] || "" });
+    responses.set(resp.url(), { response: resp, status: resp.status(), type: resp.request().resourceType(), ct: h["content-type"] || "" });
   } catch {}
 });
 
 console.log(`▸ 加载 + 全程滚动捕获: ${args.url}`);
-await page.goto(args.url, { waitUntil: "networkidle", timeout: args.maxMs }).catch((e) => console.warn("  goto:", e.message));
+await page.goto(args.url, { waitUntil: "networkidle0", timeout: args.maxMs }).catch((e) => console.warn("  goto:", e.message));
 const total = await page.evaluate(() => document.documentElement.scrollHeight);
 for (let y = 0; y <= total; y += args.scrollStep) {
   await page.evaluate((yy) => window.scrollTo(0, yy), y);
-  await page.waitForTimeout(180);
+  await delay(180);
 }
 await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-await page.waitForTimeout(args.settle);
+await delay(args.settle);
 await page.evaluate(() => window.scrollTo(0, 0));
-await page.waitForTimeout(1200);
+await delay(1200);
 
-const all = [...responses.entries()].map(([url, m]) => ({ url, ...m }));
+const all = [...responses.entries()].map(([url, { response, ...metadata }]) => ({ url, ...metadata }));
 const ownUrls = all.filter((r) => r.url.startsWith(origin + "/") || r.url === origin || r.url === origin + "/");
 
 console.log(`▸ 捕获请求 ${all.length} 个；同源 ${ownUrls.length} 个，开始下载…`);
@@ -94,9 +93,9 @@ for (const r of ownUrls) {
   const rel = urlToLocalPath(r.url, origin);
   const dest = path.join(siteDir, rel);
   try {
-    const resp = await ctx.request.get(r.url); // 复用浏览器网络栈(cookie/TUN/代理一致)
+    const resp = responses.get(r.url).response; // 直接保存 Chrome 已加载的响应
     if (!resp.ok()) { fail++; failed.push(`HTTP${resp.status()} ${rel}`); continue; }
-    const buf = await resp.body();
+    const buf = await resp.buffer();
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.writeFileSync(dest, buf);
     ok++;

@@ -1,4 +1,4 @@
-import { expect, test } from '@/playwright/suite';
+import { expect, test } from '@/cdp/suite';
 import {
   captureVisual,
   captureVisualTarget,
@@ -10,7 +10,7 @@ import {
   prepareVisualWorkspacePreview,
   openSettingsDetailsFromHeader,
   VISUAL_CLI_AGENTS,
-} from '@/playwright/visual';
+} from '@/cdp/visual';
 
 test('[P2] captures the project workspace surface', async ({ page }) => {
   await configureVisualPage(page);
@@ -34,8 +34,7 @@ test('[P2] captures the workspace staged contexts surface', async ({ page }) => 
   await captureVisual(page, 'visual-workspace-staged-contexts');
 });
 
-test('[P1] @critical captures CSS hotspot workspace, preview, and settings surfaces', async ({ page }) => {
-  test.setTimeout(90_000);
+test('[P1] @critical captures CSS hotspot workspace, preview, and settings surfaces', { timeout: 90_000 }, async ({ page }) => {
 
   await configureVisualPage(page);
   await gotoVisualHome(page);

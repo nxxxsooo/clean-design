@@ -1,14 +1,14 @@
-import { expect, test } from '@/playwright/suite';
-import { openNewProjectModal as openNewProjectModalFromProjects } from '@/playwright/rail';
-import { routeAgents } from '@/playwright/mock-factory';
-import { clickDeckNextSlide, clickDeckPreviousSlide, openAllProjectFiles } from '@/playwright/workspace';
-import type { Dialog, Locator, Page, Request, Response } from '@playwright/test';
+import { expect, test } from '@/cdp/suite';
+import { openNewProjectModal as openNewProjectModalFromProjects } from '@/cdp/rail';
+import { routeAgents } from '@/cdp/mock-factory';
+import { clickDeckNextSlide, clickDeckPreviousSlide, openAllProjectFiles } from '@/cdp/workspace';
+import type { Dialog, Locator, Page, Request, Response } from '@/cdp/browser';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { T } from '@/timeouts';
-import { automatedUiScenarios } from '@/playwright/resources';
-import type { UiScenario } from '@/playwright/resources';
+import { automatedUiScenarios } from '@/cdp/resources';
+import type { UiScenario } from '@/cdp/resources';
 
 const STORAGE_KEY = 'clean-design:config';
 const ACTIVE_ARTIFACT_PREVIEW_SELECTOR = '[data-testid="artifact-preview-frame"]:visible, [data-testid="artifact-preview-frame-url-load"]:visible, [data-testid="artifact-preview-frame-srcdoc"]:visible, [data-testid="live-artifact-preview-frame"]:visible';
@@ -34,7 +34,6 @@ const CRITICAL_SCENARIO_IDS = new Set([
   'file-upload-send',
   'conversation-delete-recovery',
 ]);
-test.describe.configure({ timeout: 45_000 });
 
 function artifactPreview(page: Page) {
   return page.locator(ACTIVE_ARTIFACT_PREVIEW_SELECTOR).first();
@@ -90,7 +89,7 @@ test.beforeEach(async ({ page }) => {
 for (const entry of automatedUiScenarios().filter(
   (scenario) => !APP_OWNED_SCENARIO_FLOWS.has(scenario.flow ?? ''),
 )) {
-  test(`[${scenarioPriority(entry)}]${criticalScenarioTag(entry)} ${entry.id}: ${entry.title}`, async ({ page }) => {
+  test(`[${scenarioPriority(entry)}]${criticalScenarioTag(entry)} ${entry.id}: ${entry.title}`, { timeout: 45_000 }, async ({ page }) => {
     await routeMockAgents(page);
 
     if (entry.flow === 'example-use-prompt') {
@@ -390,8 +389,8 @@ for (const entry of automatedUiScenarios().filter(
   });
 }
 
-test('[P0] @critical comment attachment flow attaches preview comments to the next run as structured context', async ({ page }) => {
-  test.setTimeout(75_000);
+test('[P0] @critical comment attachment flow attaches preview comments to the next run as structured context', { timeout: 75_000 }, async ({ page }) => {
+
   const entry = automatedUiScenarios().find((scenario) => scenario.id === 'comment-attachment-flow');
   if (!entry?.mockArtifact) {
     throw new Error('comment-attachment-flow scenario fixture is missing');
@@ -437,8 +436,8 @@ test('[P0] @critical comment attachment flow attaches preview comments to the ne
   await runCommentAttachmentFlow(page, entry);
 });
 
-test('[P0] sending preview comments opens the refreshed follow-up artifact', async ({ page }) => {
-  test.setTimeout(75_000);
+test('[P0] sending preview comments opens the refreshed follow-up artifact', { timeout: 75_000 }, async ({ page }) => {
+
   const entry = automatedUiScenarios().find((scenario) => scenario.id === 'comment-attachment-flow');
   if (!entry?.mockArtifact) {
     throw new Error('comment-attachment-flow scenario fixture is missing');
@@ -994,7 +993,6 @@ async function runLiveArtifactProjectRoutingFlow(
   const { projectId } = await getCurrentProjectContext(page);
   await expectScenarioProjectState(page, entry, projectId);
 }
-
 
 async function runQuestionFormSingleSelectionFlow(
   page: Page,

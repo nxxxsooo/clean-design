@@ -303,7 +303,7 @@ describe('resolveChatFileLink (issue: chatpane file links opening a home-page wi
     });
 
     it('keeps the legacy name-keyed e2e fixture shape on the current project (regression for e2e/ui/project-file-link-routing.test.ts)', () => {
-      // Exact shape the maintained Playwright contract seeds: a 0.10.x
+      // Exact shape the maintained Chrome CDP contract seeds: a 0.10.x
       // preview data dir keyed by project NAME, linking a file that exists
       // in the current project. The click must reopen the current project's
       // tab, never navigate to `/projects/File Link Routing/…`.

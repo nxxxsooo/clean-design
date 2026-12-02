@@ -1,17 +1,15 @@
-import { expect, test } from '@/playwright/suite';
-import { openNewProjectModal as openNewProjectModalFromProjects } from '@/playwright/rail';
-import { routeAgents } from '@/playwright/mock-factory';
-import { expectAllProjectFilesActive, openAllProjectFiles } from '@/playwright/workspace';
-import type { Locator, Page, Request, Response } from '@playwright/test';
-import { automatedUiScenarios } from '@/playwright/resources';
-import type { UiScenario } from '@/playwright/resources';
+import { expect, test } from '@/cdp/suite';
+import { openNewProjectModal as openNewProjectModalFromProjects } from '@/cdp/rail';
+import { routeAgents } from '@/cdp/mock-factory';
+import { expectAllProjectFilesActive, openAllProjectFiles } from '@/cdp/workspace';
+import type { Locator, Page, Request, Response } from '@/cdp/browser';
+import { automatedUiScenarios } from '@/cdp/resources';
+import type { UiScenario } from '@/cdp/resources';
 import { T } from '@/timeouts';
 
 const STORAGE_KEY = 'clean-design:config';
 const TINY_PNG_B64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO5W6McAAAAASUVORK5CYII=';
-
-test.describe.configure({ timeout: T.xlong });
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript((key) => {
@@ -77,7 +75,7 @@ async function routeMockAgents(page: Page) {
 }
 
 for (const entry of automatedUiScenarios().filter((scenario) => designFileFlows.has(scenario.flow ?? ''))) {
-  test(`[${designFileScenarioPriority(entry)}]${criticalDesignFileScenarioTag(entry)} ${entry.id}: ${entry.title}`, async ({ page }) => {
+  test(`[${designFileScenarioPriority(entry)}]${criticalDesignFileScenarioTag(entry)} ${entry.id}: ${entry.title}`, { timeout: T.xlong }, async ({ page }) => {
     await routeMockAgents(page);
 
     await gotoEntryHome(page);
@@ -500,7 +498,7 @@ async function runDesignFilesDeleteFlow(page: Page) {
     .toBe(true);
 }
 
-test('[P1] design files page keeps the current single-file actions and context hint copy', async ({ page }) => {
+test('[P1] design files page keeps the current single-file actions and context hint copy', { timeout: T.xlong }, async ({ page }) => {
   await routeMockAgents(page);
 
   await gotoEntryHome(page);
@@ -537,8 +535,8 @@ test('[P1] design files page keeps the current single-file actions and context h
   await expect(page.getByText(/images, docs, references, or folders/i)).toBeVisible();
 });
 
-test('[P1] design files new sketch creates a persisted sketch tab and restores it after reload', async ({ page }) => {
-  test.setTimeout(90_000);
+test('[P1] design files new sketch creates a persisted sketch tab and restores it after reload', { timeout: 90_000 }, async ({ page }) => {
+
   await routeMockAgents(page);
 
   const projectId = await createProjectViaApi(page, 'Design files sketch restore');
@@ -566,8 +564,8 @@ test('[P1] design files new sketch creates a persisted sketch tab and restores i
   await expect(page.getByTestId('sketch-excalidraw-editor')).toBeVisible();
 });
 
-test('[P1] design files sketch toolbar creates a sketch and exposes editor menu actions', async ({ page }) => {
-  test.setTimeout(90_000);
+test('[P1] design files sketch toolbar creates a sketch and exposes editor menu actions', { timeout: 90_000 }, async ({ page }) => {
+
   await routeMockAgents(page);
 
   const projectId = await createProjectViaApi(page, 'Design files sketch toolbar');
@@ -594,7 +592,7 @@ test('[P1] design files sketch toolbar creates a sketch and exposes editor menu 
   await expect(page.getByTestId('sketch-menu-clear')).toBeDisabled();
 });
 
-test('[P1] markdown plan documents support code, split, preview, and autosaved edits', async ({ page }) => {
+test('[P1] markdown plan documents support code, split, preview, and autosaved edits', { timeout: T.xlong }, async ({ page }) => {
   await routeMockAgents(page);
 
   const projectId = await createProjectViaApi(page, 'Markdown plan editor modes');
@@ -655,7 +653,7 @@ test('[P1] markdown plan documents support code, split, preview, and autosaved e
   await expect(page.getByLabel(/markdown preview/i)).toContainText('Edited from split mode.');
 });
 
-test('[P1] design files batch delete removes selected files and keeps cancel retryable', async ({ page }) => {
+test('[P1] design files batch delete removes selected files and keeps cancel retryable', { timeout: T.xlong }, async ({ page }) => {
   await routeMockAgents(page);
 
   await gotoEntryHome(page);
@@ -714,7 +712,7 @@ test('[P1] design files batch delete removes selected files and keeps cancel ret
     .toBe(true);
 });
 
-test('[P1] design files batch download posts selected names to the archive endpoint', async ({ page }) => {
+test('[P1] design files batch download posts selected names to the archive endpoint', { timeout: T.xlong }, async ({ page }) => {
   await routeMockAgents(page);
 
   await gotoEntryHome(page);
@@ -759,7 +757,7 @@ test('[P1] design files batch download posts selected names to the archive endpo
   expect(archiveRequest).toEqual({ files: ['download-alpha.txt', 'download-beta.txt'] });
 });
 
-test('[P0] @critical file workspace restores HTML preview after switching through a source file', async ({ page }) => {
+test('[P0] @critical file workspace restores HTML preview after switching through a source file', { timeout: T.xlong }, async ({ page }) => {
   await routeMockAgents(page);
 
   await gotoEntryHome(page);

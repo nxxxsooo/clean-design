@@ -6,7 +6,7 @@
 
 **Architecture:** Static SVG assets under `docs/assets/readme/` provide branded labels, one reusable section rule, and language-specific download CTAs. The English and Chinese README files consume those assets through relative paths while all explanatory content and section headings remain semantic Markdown. Verification uses XML checks, GitHub's Markdown API, Node 24 repository gates, and public Chromium inspection.
 
-**Tech Stack:** SVG 1.1-compatible markup, GitHub Flavored Markdown and sanitized HTML, GitHub Markdown API, ImageMagick or browser rasterization for visual QA, Playwright CLI, Node.js 24.19.0, pnpm 10.33.2.
+**Tech Stack:** SVG 1.1-compatible markup, GitHub Flavored Markdown and sanitized HTML, GitHub Markdown API, ImageMagick or browser rasterization for visual QA, Chrome DevTools MCP, Node.js 24.19.0, pnpm 10.33.2.
 
 ## Global Constraints
 
@@ -212,7 +212,7 @@ git commit -m "docs: add semantic README color accents"
 - Verify: `README.md`
 - Verify: `docs/i18n/README.zh-CN.md`
 - Verify: `docs/assets/readme/*.svg`
-- Temporary only: GitHub-rendered HTML and Playwright screenshots outside tracked source.
+- Temporary only: GitHub-rendered HTML and Chrome CDP screenshots outside tracked source.
 
 **Interfaces:**
 - Consumes: the asset and README commits from Tasks 1 and 2.
@@ -252,7 +252,7 @@ Verify `git ls-remote origin refs/heads/main` still matches the pre-implementati
 
 - [ ] **Step 5: Inspect the public English and Chinese pages in Chromium**
 
-Use Playwright CLI to inspect:
+Use Chrome DevTools MCP to inspect:
 
 - desktop at `1440×1100`;
 - mobile at `390×844`;

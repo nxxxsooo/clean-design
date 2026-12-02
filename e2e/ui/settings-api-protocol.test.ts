@@ -1,15 +1,13 @@
-import { expect, test } from '@/playwright/suite';
-import type { Locator, Page } from '@playwright/test';
-import { openSettingsDialog } from '../lib/playwright/app.js';
-import { routeAgents } from '../lib/playwright/mock-factory.js';
+import { expect, test } from '@/cdp/suite';
+import type { Locator, Page } from '@/cdp/browser';
+import { openSettingsDialog } from '../lib/cdp/app.js';
+import { routeAgents } from '../lib/cdp/mock-factory.js';
 import { T } from '@/timeouts';
 
 const STORAGE_KEY = 'clean-design:config';
 const OPEN_SETTINGS_LABEL = /Open settings|打开设置|開啟設定|Account & settings/i;
 const LOCAL_CLI_LABEL = /Local CLI|本机 CLI|本地 CLI/i;
 const MODEL_POPOVER_SELECTOR = '.model-select-searchable__popover';
-
-test.describe.configure({ timeout: T.xlong });
 
 async function waitForLoadingToClear(page: Page) {
   await expect(page.getByText('Loading Open Design…')).toHaveCount(0, { timeout: T.long });
@@ -141,7 +139,7 @@ async function openExecutionSettingsWithAgents(
   await openSettingsDialogFromEntry(page);
 }
 
-test('[P1] known OpenAI provider is selected and can switch to Anthropic defaults', async ({ page }) => {
+test('[P1] known OpenAI provider is selected and can switch to Anthropic defaults', { timeout: T.xlong }, async ({ page }) => {
   await openExecutionSettings(page, {
     mode: 'api',
     apiKey: 'sk-test',
@@ -180,7 +178,7 @@ test('[P1] known OpenAI provider is selected and can switch to Anthropic default
   await expect(modelSelect).toContainText(/claude-sonnet-4-5/i);
 });
 
-test('[P1] custom OpenAI provider is selected and can switch to Anthropic defaults', async ({ page }) => {
+test('[P1] custom OpenAI provider is selected and can switch to Anthropic defaults', { timeout: T.xlong }, async ({ page }) => {
   await openExecutionSettings(page, {
     mode: 'api',
     apiKey: 'sk-test',
@@ -217,7 +215,7 @@ test('[P1] custom OpenAI provider is selected and can switch to Anthropic defaul
   await expect(modelCombobox(dialog)).toContainText(/claude-sonnet-4-5/i);
 });
 
-test('[P0] @critical BYOK quick fill provider updates fields and saved settings persist after closing and reopening', async ({ page }) => {
+test('[P0] @critical BYOK quick fill provider updates fields and saved settings persist after closing and reopening', { timeout: T.xlong }, async ({ page }) => {
   await openExecutionSettings(page, {
     mode: 'api',
     apiKey: '',
@@ -281,7 +279,7 @@ test('[P0] @critical BYOK quick fill provider updates fields and saved settings 
   await expect(reopenedDialog.getByLabel('API key')).toHaveValue('sk-openai-test');
 });
 
-test('[P1] BYOK Anthropic gateway preset updates fields and persists after reopening', async ({ page }) => {
+test('[P1] BYOK Anthropic gateway preset updates fields and persists after reopening', { timeout: T.xlong }, async ({ page }) => {
   await openExecutionSettings(page, {
     mode: 'api',
     apiKey: 'sk-test',
@@ -330,7 +328,7 @@ test('[P1] BYOK Anthropic gateway preset updates fields and persists after reope
   await expectModelComboboxText(reopenedDialog, /deepseek-v4-flash/i);
 });
 
-test('[P1] BYOK Ollama Cloud exposes refreshed model choices and persists selection', async ({ page }) => {
+test('[P1] BYOK Ollama Cloud exposes refreshed model choices and persists selection', { timeout: T.xlong }, async ({ page }) => {
   await openExecutionSettings(page, {
     mode: 'api',
     apiKey: 'ollama-key',
@@ -387,7 +385,7 @@ test('[P1] BYOK Ollama Cloud exposes refreshed model choices and persists select
   await expectModelComboboxText(reopenedDialog, /kimi-k2\.7-code/i);
 });
 
-test('[P1] BYOK connection test surfaces NVIDIA degraded provider detail', async ({ page }) => {
+test('[P1] BYOK connection test surfaces NVIDIA degraded provider detail', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/provider/models', async (route) => {
     await route.fulfill({
       status: 200,
@@ -450,7 +448,7 @@ test('[P1] BYOK connection test surfaces NVIDIA degraded provider detail', async
   );
 });
 
-test('[P0] BYOK save stays disabled until required fields are valid', async ({ page }) => {
+test('[P0] BYOK save stays disabled until required fields are valid', { timeout: T.xlong }, async ({ page }) => {
   await openExecutionSettings(page, {
     mode: 'api',
     apiKey: '',
@@ -489,7 +487,7 @@ test('[P0] BYOK save stays disabled until required fields are valid', async ({ p
   });
 });
 
-test('[P1] BYOK file-tools limitation notice is reachable from Settings', async ({ page }) => {
+test('[P1] BYOK file-tools limitation notice is reachable from Settings', { timeout: T.xlong }, async ({ page }) => {
   await openExecutionSettingsWithAgents(
     page,
     {
@@ -541,7 +539,7 @@ test('[P1] BYOK file-tools limitation notice is reachable from Settings', async 
   await expect(dialog.getByTestId('settings-byok-no-file-tools-notice')).toHaveCount(0);
 });
 
-test('[P0] BYOK auto-loads provider models and reuses cached results for the same config', async ({ page }) => {
+test('[P0] BYOK auto-loads provider models and reuses cached results for the same config', { timeout: T.xlong }, async ({ page }) => {
   const providerModelRequests: Array<Record<string, unknown>> = [];
   await page.route('**/api/provider/models', async (route) => {
     const payload = route.request().postDataJSON() as Record<string, unknown>;
@@ -614,7 +612,7 @@ test('[P0] BYOK auto-loads provider models and reuses cached results for the sam
   await expect.poll(() => providerModelRequests.length).toBe(1);
 });
 
-test('[P0] @critical BYOK clearing the API key restores the suggested OpenAI model list', async ({ page }) => {
+test('[P0] @critical BYOK clearing the API key restores the suggested OpenAI model list', { timeout: T.xlong }, async ({ page }) => {
   const providerModelRequests: Array<Record<string, unknown>> = [];
   await page.route('**/api/provider/models', async (route) => {
     const payload = route.request().postDataJSON() as Record<string, unknown>;
@@ -683,8 +681,7 @@ test('[P0] @critical BYOK clearing the API key restores the suggested OpenAI mod
   await expect(popover.getByRole('option', { name: 'Account Only Model (account-only-model)' })).toHaveCount(0);
 });
 
-
-test('[P0] @critical BYOK fetched models are searchable inside the Settings model dropdown', async ({ page }) => {
+test('[P0] @critical BYOK fetched models are searchable inside the Settings model dropdown', { timeout: T.xlong }, async ({ page }) => {
   const providerModelRequests: Array<Record<string, unknown>> = [];
   await page.route('**/api/provider/models', async (route) => {
     const payload = route.request().postDataJSON() as Record<string, unknown>;
@@ -745,7 +742,7 @@ test('[P0] @critical BYOK fetched models are searchable inside the Settings mode
   await expect(popover.getByRole('option', { name: 'BB Prerelease Model (bb-prerelease-model)' })).toHaveCount(0);
 });
 
-test('[P1] BYOK model fetch failure keeps the current model and recovers after key update', async ({ page }) => {
+test('[P1] BYOK model fetch failure keeps the current model and recovers after key update', { timeout: T.xlong }, async ({ page }) => {
   const providerModelRequests: Array<Record<string, unknown>> = [];
   await page.route('**/api/provider/models', async (route) => {
     const payload = route.request().postDataJSON() as Record<string, unknown>;
@@ -811,7 +808,7 @@ test('[P1] BYOK model fetch failure keeps the current model and recovers after k
   });
 });
 
-test('[P1] Settings autosave failure surfaces an error instead of reporting saved changes', async ({ page }) => {
+test('[P1] Settings autosave failure surfaces an error instead of reporting saved changes', { timeout: T.xlong }, async ({ page }) => {
   const config = {
     mode: 'api',
     apiKey: 'sk-openai-test',
@@ -869,7 +866,7 @@ test('[P1] Settings autosave failure surfaces an error instead of reporting save
   await expect(dialog.getByText('All changes saved')).toHaveCount(0);
 });
 
-test('[P1] Settings autosave recovers after a later successful daemon sync', async ({ page }) => {
+test('[P1] Settings autosave recovers after a later successful daemon sync', { timeout: T.xlong }, async ({ page }) => {
   const config = {
     mode: 'api',
     apiKey: 'sk-openai-test',
@@ -946,8 +943,8 @@ test('[P1] Settings autosave recovers after a later successful daemon sync', asy
   await expect(dialog.getByText("Couldn’t save changes. The local daemon may be offline.")).toHaveCount(0);
 });
 
-test('[P0] @critical saving Local CLI updates the entry status pill with the selected agent', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P0] @critical saving Local CLI updates the entry status pill with the selected agent', { timeout: 60_000 }, async ({ page }) => {
+
   await openExecutionSettingsWithAgents(
     page,
     {
@@ -1005,8 +1002,8 @@ test('[P0] @critical saving Local CLI updates the entry status pill with the sel
   await expect(executionPill).toContainText('default');
 });
 
-test('[P0] @critical Settings keeps Local CLI and BYOK model choices isolated after reopening', async ({ page }) => {
-  test.setTimeout(60_000);
+test('[P0] @critical Settings keeps Local CLI and BYOK model choices isolated after reopening', { timeout: 60_000 }, async ({ page }) => {
+
   await openExecutionSettingsWithAgents(
     page,
     {
