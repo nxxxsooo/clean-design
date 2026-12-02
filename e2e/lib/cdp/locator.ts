@@ -74,6 +74,16 @@ function queryDom(plan: Query[]): Element[] {
         switch (query.kind) {
           case 'css': {
             const selector = query.value!;
+            if (selector.includes(':visible')) {
+              return selector.split(',').flatMap((part) => {
+                const matches = Array.from(node.querySelectorAll(part.replace(':visible', '')));
+                return part.includes(':visible') ? matches.filter((element) => {
+                  const rect = element.getBoundingClientRect();
+                  const visibility = getComputedStyle(element).visibility;
+                  return rect.width > 0 && rect.height > 0 && visibility !== 'hidden' && visibility !== 'collapse';
+                }) : matches;
+              });
+            }
             const text = selector.match(/^(.*):text-is\((["'])(.*?)\2\)$/);
             if (text) {
               return Array.from(node.querySelectorAll(text[1]!)).filter((el) =>

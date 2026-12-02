@@ -17,7 +17,7 @@ test('isolates a browser test and handles a frame, route fallback, and download'
       return;
     }
     response.writeHead(200, { 'content-type': 'text/html' });
-    response.end('<iframe src="/frame"></iframe><a href="/report">Download report</a>');
+    response.end('<iframe id="unused" hidden></iframe><iframe id="active" src="/frame"></iframe><a href="/report">Download report</a>');
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -36,8 +36,22 @@ test('isolates a browser test and handles a frame, route fallback, and download'
         await page.route('**/frame', (route) => route.fulfill({ contentType: 'text/html', body: '<h1>Mocked frame heading</h1>' }));
         await page.route('**/frame', (route) => route.fallback());
         await page.goto('/');
-        await expect(page.frameLocator('iframe').getByRole('heading', { name: 'Mocked frame heading' }))
+        await expect(page.frameLocator('#unused:visible, #active:visible').getByRole('heading', { name: 'Mocked frame heading' }))
           .toBeVisible();
+        let upload: string | null = null;
+        await page.route('**/upload', async (route) => {
+          upload = route.request().postData();
+          await route.fulfill({ status: 200, body: 'ok' });
+        });
+        await page.evaluate(async () => {
+          const body = new FormData();
+          body.set('file', new File(['fixture content'], 'input.fig'));
+          body.set('note', 'keep the original hierarchy');
+          const response = await fetch('/upload', { method: 'POST', body });
+          await response.text();
+        });
+        expect(upload).toContain('filename="input.fig"');
+        expect(upload).toContain('keep the original hierarchy');
         await page.evaluate(() => localStorage.setItem('private', 'first test'));
         const downloaded = page.waitForEvent('download', { timeout: 5000 });
         await page.getByRole('link', { name: 'Download report' }).click();

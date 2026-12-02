@@ -26,12 +26,19 @@ type Capture = ScreenshotOptions & {
 };
 
 export class Request {
-  constructor(readonly chrome: HTTPRequest) {}
+  constructor(readonly chrome: HTTPRequest, private readonly body = chrome.postData()) {}
   url() { return this.chrome.url(); }
   method() { return this.chrome.method(); }
-  postData() { return this.chrome.postData() ?? null; }
+  postData() { return this.body ?? null; }
   postDataJSON() { return JSON.parse(this.postData() ?? 'null'); }
   headers() { return this.chrome.headers(); }
+}
+
+async function readRequest(request: HTTPRequest) {
+  const body = request.postData();
+  // Chrome omits some multipart bodies from the request event payload.
+  const data = body || (request.hasPostData() ? await request.fetchPostData() : undefined);
+  return new Request(request, data);
 }
 
 export class Response {
@@ -106,8 +113,8 @@ type Mock = {
   path?: string;
 };
 export class Route {
-  constructor(readonly intercepted: HTTPRequest, readonly next: () => Promise<void>) {}
-  request() { return new Request(this.intercepted); }
+  constructor(readonly intercepted: HTTPRequest, readonly mockRequest: Request, readonly next: () => Promise<void>) {}
+  request() { return this.mockRequest; }
   continue() { return this.intercepted.continue(); }
   fallback() { return this.next(); }
   abort(reason?: Parameters<HTTPRequest['abort']>[0]) { return this.intercepted.abort(reason); }
@@ -116,7 +123,7 @@ export class Route {
     const headers = { ...request.headers() };
     delete headers['content-length'];
     const result = await fetch(request.url(), {
-      method: request.method(), headers, body: request.postData() ?? null,
+      method: request.method(), headers, body: this.mockRequest.postData(),
       signal: AbortSignal.timeout(30_000),
     });
     return new HttpResult(result);
@@ -199,9 +206,12 @@ export class Page extends LocatorScope {
     chrome.on('request', (request) => {
       if (!this.interception || request.isInterceptResolutionHandled()) return;
       const routes = this.routes.filter(({ pattern }) => matchesUrl(pattern, request.url())).reverse();
-      const run = async (index: number): Promise<void> => {
+      const run = async (index: number, mockRequest?: Request): Promise<void> => {
         const route = routes[index];
-        if (route) await route.handler(new Route(request, () => run(index + 1)));
+        if (route) {
+          const payload = mockRequest ?? await readRequest(request);
+          await route.handler(new Route(request, payload, () => run(index + 1, payload)));
+        }
         else await request.continue();
       };
       void run(0).catch(async (error) => {
@@ -286,7 +296,10 @@ export class Page extends LocatorScope {
   }
   async route(pattern: RequestMatcher, handler: RouteHandler) {
     this.routes.push({ pattern, handler });
-    await (this.interception ??= this.chrome.setRequestInterception(true));
+    await (this.interception ??= Promise.all([
+      this.chrome.setCacheEnabled(false),
+      this.chrome.setRequestInterception(true),
+    ]).then(() => undefined));
   }
   async unroute(pattern: RequestMatcher) {
     for (let index = this.routes.length - 1; index >= 0; index -= 1) {
@@ -297,7 +310,7 @@ export class Page extends LocatorScope {
   async waitForRequest(predicate: string | RegExp | ((request: Request) => boolean), options?: WaitOptions) {
     const request = await this.chrome.waitForRequest((request) =>
       typeof predicate === 'function' ? predicate(new Request(request)) : matchesUrl(predicate, request.url()), options);
-    return new Request(request);
+    return readRequest(request);
   }
   async waitForResponse(predicate: string | RegExp | ((response: Response) => boolean), options?: WaitOptions) {
     const response = await this.chrome.waitForResponse((response) =>
