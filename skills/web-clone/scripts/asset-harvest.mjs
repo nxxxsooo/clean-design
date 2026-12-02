@@ -1,5 +1,5 @@
-import { setTimeout as delay } from "node:timers/promises";
 #!/usr/bin/env node
+import { setTimeout as delay } from "node:timers/promises";
 // asset-harvest.mjs — 把目标页真实用到的图片/字体/媒体"想尽一切办法"全部拔到本地。
 //
 // 为什么用真浏览器而不是裸 fetch:

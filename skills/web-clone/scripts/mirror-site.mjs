@@ -1,5 +1,5 @@
-import { setTimeout as delay } from "node:timers/promises";
 #!/usr/bin/env node
+import { setTimeout as delay } from "node:timers/promises";
 // mirror-site.mjs — 把"静态构建站"(Astro / Vite SSG / Hugo 等)的部署资产整套镜像下来，做 1:1 忠实复刻。
 // 原理: 这类站的"真源码"不在 GitHub，但部署出来的静态资产(HTML + bundle + CSS + 运行时 fetch 的
 //       .sog/.buf/.wasm/.riv/字体/图)就是真相。用真浏览器全程滚动一遍捕获每一个真实请求，按路径镜像同源资产。

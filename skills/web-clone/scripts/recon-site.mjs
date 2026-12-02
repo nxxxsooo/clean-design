@@ -1,5 +1,5 @@
-import { setTimeout as delay } from "node:timers/promises";
 #!/usr/bin/env node
+import { setTimeout as delay } from "node:timers/promises";
 import fs from "node:fs";
 import path from "node:path";
 import { launchChrome, openPage } from "./lib/chrome.mjs";
