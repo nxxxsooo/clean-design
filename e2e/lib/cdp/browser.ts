@@ -335,7 +335,8 @@ export class Page extends LocatorScope {
     try {
       await this.browserContext.close();
     } finally {
-      await rm(this.uploadDir, { recursive: true, force: true });
+      // Chrome can finish renaming a download as its context closes.
+      await rm(this.uploadDir, { recursive: true, force: true, maxRetries: 5 });
     }
   }
 }
@@ -355,7 +356,7 @@ export async function newTestPage(browser: Browser, baseURL: string, viewport = 
     return new Page(chrome, baseURL, context, client, scratch, viewport);
   } catch (error) {
     await context?.close();
-    await rm(scratch, { recursive: true, force: true });
+    await rm(scratch, { recursive: true, force: true, maxRetries: 5 });
     throw error;
   }
 }
