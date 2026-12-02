@@ -19,12 +19,6 @@ export const TR_SKILL_COPY: Record<string, { description?: string; examplePrompt
     examplePrompt:
       'Koyu haute-couture stilde üç sayfalık bir HyperFrames editöryel dizisi oluştur: premium serif tipografi, magenta vurgu, zarif bölüm geçişleri ve sinematik grenli doku. Her sayfayı 3 saniyenin altında tut.',
   },
-  'agent-browser': {
-    description:
-      'AI ajanları için tarayıcı otomasyonu CLI\'ı. Kullanıcının tarayıcı davranışını\nincelemesi, test etmesi veya otomatikleştirmesi gerektiğinde kullanın: sayfalarda\ngezinme, form doldurma, düğmelere tıklama, ekran görüntüsü alma, sayfa verisi\nçıkarma, seçili Clean Design tarayıcı sekmesi bağlamını okuma, web uygulamalarını\ntest etme, Clean Design önizlemelerini dogfooding yapma, QA, hata avı veya uygulama\nkalitesini gözden geçirme. Kullanıcı açıkça harici tarama istemediği sürece yerel\nClean Design önizleme URL\'lerini tercih edin.',
-    examplePrompt:
-      'AI ajanları için tarayıcı otomasyonu CLI\'ı.',
-  },
   'ai-music-album': {
     description:
       'Tam yaşam döngüsü AI müzik albümü prodüksiyonu — konsept, söz yazımı, parça sıralaması ve dışa aktarma. Bağımsız albüm denemeleri ve marka müzikleri için kullanışlıdır.',
@@ -723,9 +717,9 @@ export const TR_SKILL_COPY: Record<string, { description?: string; examplePrompt
   },
   'screenshots-marketing': {
     description:
-      'Playwright ile pazarlama ekran görüntüleri oluşturun. Açılış sayfası hero görselleri, App Store ekran görüntüleri ve changelog görselleri için kullanışlıdır.',
+      'Chrome CDP ile pazarlama ekran görüntüleri oluşturun. Açılış sayfası hero görselleri, App Store ekran görüntüleri ve changelog görselleri için kullanışlıdır.',
     examplePrompt:
-      'Playwright ile pazarlama ekran görüntüleri oluşturun.',
+      'Chrome CDP ile pazarlama ekran görüntüleri oluşturun.',
   },
   'shadcn-ui': {
     description:

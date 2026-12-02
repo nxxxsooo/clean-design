@@ -1121,7 +1121,7 @@ describe('agent-driven brand extraction engine', () => {
     const prompt = getProject(db, result.projectId)?.pendingPrompt ?? '';
     expect(prompt).toContain('DESIGN SYSTEM ENRICHMENT');
     // Workflow stays inline and the real measurement tool is still named.
-    expect(prompt).toContain('agent-browser');
+    expect(prompt).toContain('Chrome DevTools MCP');
     expectNoPhantomSkillCall(prompt);
     // And it positively steers the agent away from the phantom call.
     expect(prompt).toContain('Do NOT try to load or invoke a `brand-extract` skill');
@@ -1150,7 +1150,7 @@ describe('agent-driven brand extraction engine', () => {
     await backgroundExtraction;
     const prompt = getProject(db, result.projectId)?.pendingPrompt ?? '';
     expect(prompt).toContain('DESIGN SYSTEM EXTRACTION');
-    expect(prompt).toContain('agent-browser');
+    expect(prompt).toContain('Chrome DevTools MCP');
     expectNoPhantomSkillCall(prompt);
     expect(prompt).toContain('Do NOT try to load or invoke a `brand-extract` skill');
   });

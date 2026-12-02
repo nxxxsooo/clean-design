@@ -1,5 +1,5 @@
-import { expect, test } from '@/playwright/suite';
-import { openNewProjectModal } from '@/playwright/rail';
+import { expect, test } from '@/cdp/suite';
+import { openNewProjectModal } from '@/cdp/rail';
 import { T } from '@/timeouts';
 import {
   captureVisual,
@@ -9,7 +9,7 @@ import {
   scrollVisualLocatorIntoStableView,
   waitForVisualFonts,
   waitForVisualProjects,
-} from '@/playwright/visual';
+} from '@/cdp/visual';
 
 test('[P2] captures the visual home harness', async ({ page }) => {
   await configureVisualPage(page, { projects: [] });
@@ -22,8 +22,7 @@ test('[P2] captures the visual home harness', async ({ page }) => {
   await captureVisual(page, 'visual-home');
 });
 
-test('[P2] captures the home plugin catalog surface', async ({ page }) => {
-  test.setTimeout(90_000);
+test('[P2] captures the home plugin catalog surface', { timeout: 90_000 }, async ({ page }) => {
 
   await configureVisualPage(page);
   await gotoVisualHome(page);
@@ -165,8 +164,7 @@ test('[P2] captures the home plugin use with query surface', async ({ page }) =>
   await captureVisual(page, 'visual-home-plugin-use-with-query');
 });
 
-test('[P2] captures the new project modal surface', async ({ page }) => {
-  test.setTimeout(T.xlong);
+test('[P2] captures the new project modal surface', { timeout: T.xlong }, async ({ page }) => {
 
   await configureVisualPage(page);
   await gotoVisualHome(page);

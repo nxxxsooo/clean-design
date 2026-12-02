@@ -1,6 +1,6 @@
 # e2e/AGENTS.md
 
-Follow the root `AGENTS.md` first. This package owns user-level end-to-end smoke tests and Playwright UI automation only.
+Follow the root `AGENTS.md` first. This package owns user-level end-to-end smoke tests and CDP UI automation only.
 
 For the current coverage posture, recent hardening work, grouped-run status, and known intentional gaps, see [`docs/testing/e2e-coverage/status.md`](../docs/testing/e2e-coverage/status.md). For the invariants new and repaired UI tests must hold under the sharded full pool, see [UI test stability rules](#ui-test-stability-rules) below.
 
@@ -9,20 +9,20 @@ For the current coverage posture, recent hardening work, grouped-run status, and
 - `specs/`: highest-ROI, long-running core business capability regressions suitable for PR or release gating. Each spec should describe one nearly orthogonal product capability chain, such as main dialog generation, Pet, local live artifacts, or packaged runtime. Keep this layer small and expand it only when a core capability deserves always-on signal.
 - `tests/`: broader user-level end-to-end coverage and local hotspot checks that intentionally span app/package/resource boundaries. Prefer adding tests here when a repeated or high-risk local capability naturally falls out of a core spec. Do not build a speculative coverage matrix before the core spec needs it.
 - `tests/scripts/`: behavior-contract coverage for root operational scripts whose regressions affect install, CI, or release flows. Keep fixtures hermetic and runnable through e2e Vitest; do not put `*.test.ts` siblings directly under root `scripts/`.
-- `ui/`: flat Playwright UI automation test files only. Keep helpers, resources, and non-Playwright harnesses out of this directory.
-- `resources/`: declarative resources for e2e suites, such as Playwright UI scenario lists.
+- `ui/`: flat CDP UI automation test files only. Keep helpers, resources, and non-CDP harnesses out of this directory.
+- `resources/`: declarative resources for e2e suites, such as CDP UI scenario lists.
 - `lib/fake-agents.ts`: shared fake local agent CLI harness used by UI and pure-inspect daemon specs.
 - `lib/timeouts.ts`: CI-scaled timeout constants (`T.short`, `T.medium`, `T.long`, `T.xlong`). Import as `{ T }` from `@/timeouts`. Use these instead of hardcoded millisecond values in UI tests.
-- `lib/tools-dev/`: framework-neutral tools-dev runtime lifecycle. It owns namespace/path construction, port reservation, `tools-dev ... --json` execution, status/log/check reads, URL construction, and start/stop semantics. It must not import Vitest or Playwright.
-- `lib/playwright/suite.ts`: Playwright-only suite assembly. It provides the worker-scoped tools-dev fixture, dynamic `baseURL`, and failure attachments. UI tests import `test`/`expect` from `@/playwright/suite`.
+- `lib/tools-dev/`: framework-neutral tools-dev runtime lifecycle. It owns namespace/path construction, port reservation, `tools-dev ... --json` execution, status/log/check reads, URL construction, and start/stop semantics. It must not import Vitest or CDP.
+- `lib/cdp/suite.ts`: Vitest fixtures for browser tests. It provides the worker-scoped tools-dev runtime and headless installed Google Chrome over a private CDP pipe, a fresh browser context per test, and failure artifacts. UI tests import `test`/`expect` from `@/cdp/suite`.
 - `lib/vitest/suite.ts`: Vitest-only suite assembly. It composes the neutral tools-dev runtime with report creation, scratch preservation, and Vitest assertions for non-UI smoke suites.
-- `lib/playwright/mock-factory.ts`: shared Playwright mock helpers. `applyStandardMocks(page)` seeds localStorage and intercepts `/api/agents` and `/api/app-config` with standard daemon/mock-agent fixtures. Use in `beforeEach` for tests that do not need a custom agent or protocol setup.
+- `lib/cdp/mock-factory.ts`: shared CDP mock helpers. `applyStandardMocks(page)` seeds localStorage and intercepts `/api/agents` and `/api/app-config` with standard daemon/mock-agent fixtures. Use in `beforeEach` for tests that do not need a custom agent or protocol setup.
 - `lib/vitest/`: Vitest-specific atomic helpers only. Helpers describe actions such as mock servers, HTTP calls, and reports; tools-dev lifecycle belongs in `lib/tools-dev/` and is only composed through `lib/vitest/suite.ts`.
 - `lib/vitest/report.ts`: the report boundary. Specs save curated output through `report.save(<relpath>, <blob>)` or `report.json(<relpath>, value)`; release workflows should consume only the final report path, not its internal file layout.
 - `createSmokeSuite(...).with.*`: suite-owned lifecycle composition from `@/vitest/suite`. Prefer this shape for namespace-bound resources such as `suite.with.toolsDev(...)` so specs keep business workflow code in the foreground.
 - Temporary e2e Vitest env/PATH mutations and packaged smoke default namespaces belong behind `@/vitest/suite` helpers such as `suite.with.env(...)`, `suite.with.pathEntry(...)`, and `resolvePackagedSmokeNamespace(...)`. Do not hand-roll save/restore blocks or fixed localhost ports in individual specs.
-- `lib/playwright/`: Playwright-specific fixtures, resource accessors, route helpers, and UI actions.
-- `scripts/playwright.ts`: Playwright auxiliary subcommands such as artifact cleanup; it must not wrap `playwright test`.
+- `lib/cdp/`: CDP-specific fixtures, resource accessors, route helpers, and UI actions.
+- `scripts/cdp.ts`: UI artifact cleanup and named CI group entry point.
 
 ## Spec and test model
 
@@ -31,7 +31,7 @@ For the current coverage posture, recent hardening work, grouped-run status, and
 - `tests/` should pin reusable local hotspots, such as `tools-dev/inspect.test.ts`, provider mocks, report lifecycle, artifact file shape, or namespace cleanup.
 - High-confidence infrastructure checks may be added to `tests/` before a full core spec exists, but most tests should be extracted only after a spec proves the local hotspot matters.
 - Treat `tests/` as maintainable support material, not permanent coverage inventory. Merge, split, shrink, or delete tests as product capabilities evolve.
-- Keep new non-UI e2e smoke chains pure inspect by default. Do not use Playwright for these chains; use daemon/web APIs, sidecar IPC, tools-dev/tools-pack inspect, logs, reports, and screenshots when available.
+- Keep new non-UI e2e smoke chains pure inspect by default. Do not use CDP for these chains; use daemon/web APIs, sidecar IPC, tools-dev/tools-pack inspect, logs, reports, and screenshots when available.
 - External service dependencies must use temporary server-level mocks. Do not rely on real API keys, real provider accounts, or UI-level route patching for core e2e smoke.
 - Every atomic suite must run in an isolated namespace. Successful suites should keep only curated reports and high-value artifacts, then clean process/runtime scratch. Failed suites should preserve runtime scratch, logs, mock requests, screenshots, and report pointers for diagnosis.
 
@@ -42,16 +42,12 @@ These invariants complement the coverage posture in
 this section is the source of truth for how a UI test must be written to stay
 green under the sharded full pool.
 
-The `ui-extended-main` full pool (`workflow_dispatch` with `suite=full`)
-executes every non-visual functional shade in one generically sharded matrix
-(`visual-*.test.ts` is excluded by the config's `testIgnore` and runs in its
-own lane): arbitrary P0/P1/P2 interleavings, contiguous shard slices that
-start mid-file, an isolated tools-dev runtime per Playwright worker
-(`nproc / 2`, so two on the `ui_hot` runner) with
-`OD_PLAYWRIGHT_FULLY_PARALLEL=1`, and slow CI runners. It is the only lane
+The full manual CI run (`workflow_dispatch` with `ci_mode=full`)
+executes every non-visual functional test in a six-shard file matrix.
+The visual tests run separately via `cdp.visual.config.ts`. The full lane
 that runs the whole non-visual `ui` suite together — every P1/P2 shade, plus
 the P0 cases no merge lane covers: `ci.yml`'s `ui_p0` runs only the files
-listed in a `uiP0Groups` group, and `playwright_critical` only its own
+listed in a `uiP0Groups` group, and `cdp_critical` only its own
 `@critical` file matrix, so a `[P0]`/`@critical` tag does not enroll a new
 file (the P0 cases in `automations-page.test.ts` and `home-hero-rail.test.ts`,
 for instance, run nowhere but the full pool). Two order hazards then hide from
@@ -59,35 +55,25 @@ narrower runs: within-file interleaving (the tests of one file racing under
 fully-parallel workers) and cross-file carry-over (the worker-scoped tools-dev
 runtime — `suite.ts`, `scope: 'worker'` — retaining daemon/config/project
 state between the files a worker runs in sequence). Merge lanes touch each in
-part — `playwright_critical` runs fully-parallel, `ui_p0`'s single-worker
+part — `cdp_critical` runs fully-parallel, `ui_p0`'s single-worker
 multi-file groups accumulate carry-over — but only the full pool exercises the
 whole suite interleaved with mid-file shards, so treat it as the acceptance
 gate. New and repaired UI tests must hold the following invariants.
 
 - **Order independence is the contract.** Each test performs its own complete
   setup — whatever that file's model requires — and never relies on a
-  predecessor's side effects; any contiguous subset of the suite must pass
-  with the rest absent. There is no universal setup list, and the axis that
+  predecessor's side effects; each file must pass when run independently. There is no universal setup list, and the axis that
   matters is test-scoped browser mocks versus worker-scoped daemon state: the
   daemon/data root is shared across a worker's tests (`suite.ts`), while
   localStorage seeds and `applyStandardMocks` route interception are per-test.
   Real-daemon specs reset config and create real projects; entry-surface
   specs route-mock the same endpoints and may also create real daemon
   projects. Match the file's existing model rather than adding route stubs a
-  core smoke chain forbids. Do not add
-  `test.describe.configure({ mode: 'serial' })`: a serial group is atomic
-  within one shard (it cannot be split across the matrix) and adds
-  skip-after-failure, which floors the pool's wall time. Running a file's
-  standalone halves — `--shard=1/2` and `--shard=2/2` with
-  `OD_PLAYWRIGHT_FULLY_PARALLEL=1` — checks within-file split-independence, but
-  each is a fresh process, so it cannot expose the cross-file, same-worker
-  carry-over above; run the whole `ui` folder (one worker runtime spans the
-  files) to surface that, or the full pool, which additionally stresses it
-  with fully-parallel mid-file shards.
+  core smoke chain forbids. Run the whole functional suite to catch carry-over
+  across files that share a worker runtime.
 - **Treat a retry-only pass as a signal, not flake.** CI retries a failed
   functional test once (the visual config sets `retries: 0`), and the retry
-  runs after the Playwright worker restarts with a fresh tools-dev runtime — so a first attempt that failed on a dirty
-  predecessor state can pass on the clean retry and leave the run green. A
+  uses a fresh browser context while retaining the worker runtime. A
   test that only ever fails on its first attempt is telling you something: it
   may be carried-over predecessor state, worker-startup instability, or an
   in-test async-readiness race (the settle and readiness rules below). Don't
@@ -140,8 +126,8 @@ gate. New and repaired UI tests must hold the following invariants.
   goes stale, realign it against the current product, not the spec's own
   history. A merged product PR is not proof its oracle is verified: what runs
   on the merge path is governed by registration, not priority tag — the
-  `ui_p0` group files and the `@merge-extra` P1 subset (`playwright_critical`
-  is a mutually-exclusive PR fallback — `run_playwright_critical` is
+  `ui_p0` group files and the `@merge-extra` P1 subset (`cdp_critical`
+  is a mutually-exclusive PR fallback — `run_cdp_critical` is
   `&& !runUiP0` — so `@critical` does not add coverage on the merge queue). A
   non-visual P1 case outside those also runs in the manual `p0p1` lane; a
   non-visual P2 case, or a P0 case in a file no group lists, runs only in the
@@ -160,8 +146,8 @@ gate. New and repaired UI tests must hold the following invariants.
 
 - `specs/` files must be `*.spec.ts`; `tests/` files must be `*.test.ts`.
 - Prefer directory hierarchy over long file names. Basenames should normally be three words or fewer, such as `main.spec.ts`, `run.spec.ts`, `inspect.test.ts`, or `report.test.ts`.
-- `ui/` files must be flat `*.test.ts` Playwright tests. Do not add subdirectories, TSX, Vitest, jsdom, Testing Library, or React harness tests under `ui/`.
-- `ui/` tests must import runtime-bound `test`/`expect` from `@/playwright/suite`; use `@playwright/test` only for type imports or low-level helper modules that do not own test lifecycle.
+- `ui/` files must be flat `*.test.ts` browser tests. Keep jsdom and React component tests in the web workspace.
+- UI tests import `test`/`expect` from `@/cdp/suite` and browser types from `@/cdp/browser`.
 - E2E Vitest tests use Node APIs; do not add JSX/TSX, jsdom, or browser-component tests under `specs/` or `tests/`.
 - Web component/runtime tests belong in `apps/web/tests/`, not `e2e/ui/`.
 - E2E tests may validate cross-app/resource consistency, but must not treat one app's private implementation as a shared helper for another app. Keep test-only helpers local to `e2e/lib/` or promote reusable logic to a pure package such as `packages/contracts`.
@@ -181,13 +167,14 @@ pnpm test:p0p1
 pnpm test:ui:p0
 pnpm test:ui:p0p1
 pnpm typecheck
-pnpm exec tsx scripts/playwright.ts clean
-pnpm exec playwright test -c playwright.config.ts --list
-pnpm exec playwright test -c playwright.config.ts
+pnpm exec tsx scripts/cdp.ts clean
+pnpm exec vitest list -c cdp.config.ts
+pnpm test:ui
+pnpm exec vitest run -c cdp.visual.config.ts
 ```
 
 Use a specific file path when validating a single case. Do not add root e2e aliases or extra package scripts for individual cases.
 
 Case-level priority tags use test-name prefixes: `[P0]`, `[P1]`, `[P2]`.
 
-Playwright UI runs use one tools-dev daemon/web/data root per Playwright worker. The single-worker fallback is `--workers=1` (or `OD_PLAYWRIGHT_WORKERS=1`); do not reintroduce a shared daemon/web runtime mode.
+CDP UI runs use one tools-dev daemon/web/data root per worker. The single-worker fallback is `--maxWorkers=1` (or `OD_CDP_WORKERS=1`); do not reintroduce a shared daemon/web runtime mode.

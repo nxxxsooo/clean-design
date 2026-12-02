@@ -19,12 +19,6 @@ export const JA_SKILL_COPY: Record<string, { description?: string; examplePrompt
     examplePrompt:
       'ダークなオートクチュールスタイルの3ページ構成 HyperFrames エディトリアルシーケンスを作成してください。プレミアムなセリフ体タイポグラフィ、マゼンタのアクセント、エレガントな章のトランジション、シネマティックなグレインを使用し、各ページは3秒以内に収めてください。',
   },
-  'agent-browser': {
-    description:
-      'AI エージェント向けのブラウザ自動化 CLI。ページの遷移、フォーム入力、\nボタンのクリック、スクリーンショット取得、ページデータの抽出、選択された\nClean Design ブラウザタブのコンテキスト読み取り、Web アプリのテスト、Clean Design\nプレビューのドッグフーディング、QA、バグ調査、アプリ品質のレビューなど、ブラウザの\n挙動を検査・テスト・自動化したい場合に使用します。ユーザーが外部ブラウジングを明示的に\n要求しない限り、ローカルの Clean Design プレビュー URL を優先します。',
-    examplePrompt:
-      'AI エージェント向けのブラウザ自動化 CLI。',
-  },
   'ai-music-album': {
     description:
       'AI 音楽アルバム制作のフルライフサイクル — コンセプト立案、作詞、トラック構成、エクスポート。インディーアルバムの実験やブランドサウンドトラックに役立ちます。',
@@ -723,9 +717,9 @@ export const JA_SKILL_COPY: Record<string, { description?: string; examplePrompt
   },
   'screenshots-marketing': {
     description:
-      'Playwright でマーケティング用スクリーンショットを生成します。ランディングページのヒーロー画像、App Store のスクリーンショット、変更履歴のビジュアルに便利です。',
+      'Chrome CDP でマーケティング用スクリーンショットを生成します。ランディングページのヒーロー画像、App Store のスクリーンショット、変更履歴のビジュアルに便利です。',
     examplePrompt:
-      'Playwright でマーケティング用スクリーンショットを生成します。',
+      'Chrome CDP でマーケティング用スクリーンショットを生成します。',
   },
   'shadcn-ui': {
     description:

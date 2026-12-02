@@ -231,11 +231,8 @@ html-ppt/
 
 ## Rendering to PNG
 
-`scripts/render.sh` uses Playwright's managed Chromium renderer. Do not call the
-user's installed Google Chrome directly for PNG export, especially on macOS
-desktop builds where Crashpad/profile permissions can abort Chrome before a
-screenshot is written. If the managed renderer fails once, surface that error
-and stop instead of retrying alternate Chrome launch commands.
+`scripts/render.sh` captures slides with installed Google Chrome in a fresh
+temporary headless profile. If Chrome fails, report the renderer error.
 
 For multi-slide capture, runtime.js exposes `#/N` deep-links, and render.sh
 iterates 1..N.

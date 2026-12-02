@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 
-import { uiP0CiMatrix, visualCiMatrix } from "../e2e/lib/playwright/suites.ts";
+import { uiP0CiMatrix, visualCiMatrix } from "../e2e/lib/cdp/suites.ts";
 
 type CiMode = "hot" | "full";
 
@@ -19,8 +19,8 @@ type ScopeOutputs = {
 type ScopePlan = ScopeOutputs & {
   ci_mode: CiMode;
   run_e2e_vitest: boolean;
-  run_playwright_critical: boolean;
-  run_playwright_visual: boolean;
+  run_cdp_critical: boolean;
+  run_cdp_visual: boolean;
   run_preflight: boolean;
   run_ui_p0: boolean;
   run_web_workspace_tests: boolean;
@@ -126,8 +126,8 @@ function createRunPlan(
   return {
     ci_mode: ciMode,
     run_e2e_vitest: isFull || outputs.web_tests_required || outputs.ui_p0_validation_required,
-    run_playwright_critical: outputs.ui_critical_validation_required && !runUiP0,
-    run_playwright_visual: isFull || outputs.visual_validation_required,
+    run_cdp_critical: outputs.ui_critical_validation_required && !runUiP0,
+    run_cdp_visual: isFull || outputs.visual_validation_required,
     run_preflight: true,
     run_ui_p0: runUiP0,
     run_web_workspace_tests: isFull || outputs.web_tests_required,
@@ -243,7 +243,7 @@ function applyChangedFile(file: string, target: ScopeOutputs): void {
 
   if (!isWorkspaceValidationExemptFile(file)) {
     target.workspace_validation_required = true;
-    // Fail-closed critical gate: Playwright starts `tools-dev web` (daemon +
+    // Fail-closed critical gate: CDP starts `tools-dev web` (daemon +
     // web runtimes) and never launches the desktop, packaged, or tools-pack
     // entrypoints, so a change confined to those leaf roots cannot alter what
     // the critical suite exercises. Every other non-exempt file — tools-dev,
@@ -284,12 +284,12 @@ function isUiP0RelevantFile(file: string): boolean {
       "e2e/lib/",
       "e2e/resources/",
       "e2e/scripts/",
-      ".github/actions/setup-playwright/",
+      ".github/actions/setup-cdp/",
       ".github/actions/setup-workspace/",
     ]) ||
     [
       "e2e/package.json",
-      "e2e/playwright.config.ts",
+      "e2e/cdp.config.ts",
       "package.json",
       "pnpm-lock.yaml",
       "pnpm-workspace.yaml",
@@ -303,15 +303,15 @@ function isVisualRelevantFile(file: string): boolean {
   return (
     startsWithAny(file, [
       "apps/web/",
-      "e2e/lib/playwright/",
-      ".github/actions/setup-playwright/",
+      "e2e/lib/cdp/",
+      ".github/actions/setup-cdp/",
       ".github/actions/setup-workspace/",
     ]) ||
     /^e2e\/ui\/visual-[^/]+\.test\.ts$/.test(file) ||
     [
       "e2e/package.json",
-      "e2e/playwright.visual.config.ts",
-      "e2e/scripts/playwright.ts",
+      "e2e/cdp.visual.config.ts",
+      "e2e/scripts/cdp.ts",
       "e2e/scripts/visual-report.ts",
       "pnpm-lock.yaml",
       ".github/scripts/handoff.py",

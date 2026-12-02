@@ -29,7 +29,7 @@ installed product identity.
   authenticated Electron desktop boundary.
 - New source files are TypeScript unless a documented compatibility boundary
   requires otherwise.
-- Tests live in the package-level `tests/` directory; Playwright flows live in
+- Tests live in the package-level `tests/` directory; CDP flows live in
   `e2e/ui/`.
 - Do not commit credentials, internal hosts, personal paths, generated runtime
   data, or handoff packets.

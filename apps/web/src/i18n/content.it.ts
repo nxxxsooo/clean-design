@@ -19,12 +19,6 @@ export const IT_SKILL_COPY: Record<string, { description?: string; examplePrompt
     examplePrompt:
       'Crea una sequenza editoriale HyperFrames di tre pagine in uno stile dark haute-couture: tipografia serif premium, accento magenta, eleganti transizioni di capitolo e grana cinematografica. Mantieni ogni pagina sotto i 3 secondi.',
   },
-  'agent-browser': {
-    description:
-      'CLI di automazione del browser per agenti AI. Da usare quando l\'utente ha bisogno di ispezionare,\ntestare o automatizzare il comportamento del browser: navigare tra le pagine, compilare moduli,\ncliccare pulsanti, acquisire screenshot, estrarre dati dalle pagine, leggere il contesto selezionato\ndella scheda del browser di Clean Design, testare app web, fare dogfooding delle anteprime di Clean Design,\nQA, ricerca di bug o revisione della qualità dell\'app. Preferisci gli URL di anteprima locali di Clean Design\na meno che l\'utente non richieda esplicitamente la navigazione esterna.',
-    examplePrompt:
-      'CLI di automazione del browser per agenti AI.',
-  },
   'ai-music-album': {
     description:
       'Produzione di album musicali AI a ciclo completo — concept, stesura dei testi, sequenziamento dei brani ed esportazione. Utile per esperimenti di album indie e colonne sonore per i brand.',
@@ -723,9 +717,9 @@ export const IT_SKILL_COPY: Record<string, { description?: string; examplePrompt
   },
   'screenshots-marketing': {
     description:
-      'Genera screenshot di marketing con Playwright. Utile per hero shot di landing page, screenshot per l\'App Store e visual per changelog.',
+      'Genera screenshot di marketing con Chrome CDP. Utile per hero shot di landing page, screenshot per l\'App Store e visual per changelog.',
     examplePrompt:
-      'Genera screenshot di marketing con Playwright.',
+      'Genera screenshot di marketing con Chrome CDP.',
   },
   'shadcn-ui': {
     description:

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
+import { setTimeout as delay } from "node:timers/promises";
 import fs from "node:fs";
 import path from "node:path";
-import { loadPlaywright, launchChromium } from "./lib/playwright-loader.mjs";
+import { launchChrome, openPage } from "./lib/chrome.mjs";
 
 function usage() {
   console.log(`Usage:
@@ -293,11 +294,11 @@ async function scrollThroughPage(page, stepPx = 700) {
   const total = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let y = 0; y <= total; y += stepPx) {
     await page.evaluate((yy) => window.scrollTo(0, yy), y);
-    await page.waitForTimeout(150);
+    await delay(150);
   }
-  await page.waitForTimeout(1000);
+  await delay(1000);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(600);
+  await delay(600);
 }
 
 try {
@@ -307,17 +308,16 @@ try {
     process.exit(args.help ? 0 : 1);
   }
 
-  const { chromium } = loadPlaywright();
   const outDir = path.resolve(args.outDir);
   const screenshotsDir = path.join(outDir, "screenshots");
   fs.mkdirSync(screenshotsDir, { recursive: true });
 
   const consoleState = { errors: [], warnings: [], pageErrors: [] };
-  const browser = await launchChromium(chromium);
+  const browser = await launchChrome();
   const captures = [];
 
   for (const width of args.widths) {
-    const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+    const page = await openPage(browser, width);
     page.on("console", (message) => {
       const entry = { type: message.type(), text: message.text(), viewport: width };
       if (message.type() === "error") consoleState.errors.push(entry);
@@ -328,8 +328,8 @@ try {
     });
 
     await page.goto(args.url, { waitUntil: "domcontentloaded", timeout: 45000 });
-    await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => {});
-    if (args.waitMs > 0) await page.waitForTimeout(args.waitMs);
+    await page.waitForNetworkIdle({ timeout: 8000 }).catch(() => {});
+    if (args.waitMs > 0) await delay(args.waitMs);
     await scrollThroughPage(page);
 
     const signals = await collectSignals(page);

@@ -1,22 +1,20 @@
-import { expect, test } from '@/playwright/suite';
-import { ensureRailOpen, openNewProjectModal as openNewProjectModalFromProjects } from '@/playwright/rail';
-import { runErrorCard } from '@/playwright/chat';
+import { expect, test } from '@/cdp/suite';
+import { ensureRailOpen, openNewProjectModal as openNewProjectModalFromProjects } from '@/cdp/rail';
+import { runErrorCard } from '@/cdp/chat';
 import {
   clickDeckNextSlide,
   clickDeckPreviousSlide,
   expectAllProjectFilesActive,
   expectAllProjectFilesInactive,
   openAllProjectFiles,
-} from '@/playwright/workspace';
-import type { Dialog, Locator, Page, Request, Response } from '@playwright/test';
-import { automatedUiScenarios } from '@/playwright/resources';
-import type { UiScenario } from '@/playwright/resources';
+} from '@/cdp/workspace';
+import type { Dialog, Locator, Page, Request, Response } from '@/cdp/browser';
+import { automatedUiScenarios } from '@/cdp/resources';
+import type { UiScenario } from '@/cdp/resources';
 import { T } from '@/timeouts';
 
 const STORAGE_KEY = 'clean-design:config';
 const ACTIVE_ARTIFACT_PREVIEW_SELECTOR = '[data-testid="artifact-preview-frame"]:visible, [data-testid="artifact-preview-frame-url-load"]:visible, [data-testid="artifact-preview-frame-srcdoc"]:visible, [data-testid="live-artifact-preview-frame"]:visible';
-
-test.describe.configure({ timeout: process.env.CI ? 90_000 : 60_000 });
 
 function artifactPreview(page: Page) {
   return page.locator(ACTIVE_ARTIFACT_PREVIEW_SELECTOR).first();
@@ -68,7 +66,7 @@ test.beforeEach(async ({ page }) => {
     });
   });
 });
-test('[P0] @critical workspace restores the last manually selected file tab after reload instead of jumping back to the generated artifact', async ({ page }) => {
+test('[P0] @critical workspace restores the last manually selected file tab after reload instead of jumping back to the generated artifact', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -170,7 +168,7 @@ test('[P0] @critical workspace restores the last manually selected file tab afte
   await expect(restoredManualFileTab).toHaveAttribute('aria-selected', 'true');
 });
 
-test('[P0] switching between projects restores each project workspace to its last active file tab', async ({ page }) => {
+test('[P0] switching between projects restores each project workspace to its last active file tab', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -282,7 +280,7 @@ test('[P0] switching between projects restores each project workspace to its las
   await expect(tabBySuffix(page, 'beta-secondary.png')).toHaveAttribute('aria-selected', 'false');
 });
 
-test('[P0] visiting an uploaded design file route restores its tab and file workspace surface', async ({ page }) => {
+test('[P0] visiting an uploaded design file route restores its tab and file workspace surface', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -340,7 +338,7 @@ test('[P0] visiting an uploaded design file route restores its tab and file work
   await expectAllProjectFilesInactive(page);
 });
 
-test('[P0] returning from an uploaded design file route to the project root keeps the uploaded file tab active', async ({ page }) => {
+test('[P0] returning from an uploaded design file route to the project root keeps the uploaded file tab active', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -399,7 +397,7 @@ test('[P0] returning from an uploaded design file route to the project root keep
   await expect(fileTab).toHaveAttribute('aria-selected', 'true');
 });
 
-test('[P0] returning from an artifact file route to the project root keeps the artifact tab active', async ({ page }) => {
+test('[P0] returning from an artifact file route to the project root keeps the artifact tab active', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -472,7 +470,7 @@ test('[P0] returning from an artifact file route to the project root keeps the a
   await expect(artifactTab).toHaveAttribute('aria-selected', 'true');
 });
 
-test('[P0] returning from an older conversation route to the project root keeps the composer available while the route is selected', async ({ page }) => {
+test('[P0] returning from an older conversation route to the project root keeps the composer available while the route is selected', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -549,7 +547,7 @@ test('[P0] returning from an older conversation route to the project root keeps 
   await expect(page.getByTestId('chat-composer')).toBeVisible();
 });
 
-test('[P0] switching between conversations keeps the composer usable while navigating history', async ({ page }) => {
+test('[P0] switching between conversations keeps the composer usable while navigating history', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -662,7 +660,7 @@ test('[P0] switching between conversations keeps the composer usable while navig
   await expect(page.locator('.msg.user .user-text').filter({ hasText: secondPrompt })).toHaveCount(0);
 });
 
-test('[P0] @critical reloading an older conversation route keeps the composer visible on that route', async ({ page }) => {
+test('[P0] @critical reloading an older conversation route keeps the composer visible on that route', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -745,7 +743,7 @@ test('[P0] @critical reloading an older conversation route keeps the composer vi
   await expect(reloadedHistoryList.locator('.chat-conv-item').filter({ hasText: firstPrompt }).first()).toBeVisible();
 });
 
-test('[P0] switching between conversations keeps staged attachments UI available', async ({ page }) => {
+test('[P0] switching between conversations keeps staged attachments UI available', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -857,7 +855,7 @@ test('[P0] switching between conversations keeps staged attachments UI available
   await expect(page.locator('.msg.user .user-text').filter({ hasText: secondPrompt }).first()).toBeVisible();
 });
 
-test('[P0] reloading an older conversation route keeps the composer available after staging attachments', async ({ page }) => {
+test('[P0] reloading an older conversation route keeps the composer available after staging attachments', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -943,7 +941,7 @@ test('[P0] reloading an older conversation route keeps the composer available af
   await expect(page.getByTestId('chat-composer')).toBeVisible();
 });
 
-test('[P0] reloading the project keeps the latest conversation selected in history', async ({ page }) => {
+test('[P0] reloading the project keeps the latest conversation selected in history', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -1029,7 +1027,7 @@ test('[P0] reloading the project keeps the latest conversation selected in histo
   await expect(historyList.locator('.chat-conv-item')).toHaveCount(2);
 });
 
-test('[P0] deleting the active conversation selects the remaining conversation in history', async ({ page }) => {
+test('[P0] deleting the active conversation selects the remaining conversation in history', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   page.on('dialog', async (dialog: Dialog) => {
     await dialog.accept();
   });
@@ -1120,7 +1118,7 @@ test('[P0] deleting the active conversation selects the remaining conversation i
   await expect(historyList.getByTestId(`conversation-item-${firstContext.conversationId}`)).toHaveClass(/active/);
 });
 
-test('[P0] returning from workspace surfaces keeps the older conversation reachable from history', async ({ page }) => {
+test('[P0] returning from workspace surfaces keeps the older conversation reachable from history', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -1224,7 +1222,7 @@ test('[P0] returning from workspace surfaces keeps the older conversation reacha
   await expect(historyList.locator('.chat-conv-item').filter({ hasText: firstPrompt }).first()).toBeVisible();
 });
 
-test('[P0] reloading the project root keeps conversation history accessible', async ({ page }) => {
+test('[P0] reloading the project root keeps conversation history accessible', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -1307,7 +1305,7 @@ test('[P0] reloading the project root keeps conversation history accessible', as
   await expect(historyList.locator('.chat-conv-item').filter({ hasText: firstPrompt }).first()).toBeVisible();
 });
 
-test('[P0] opening an uploaded file route keeps the older conversation present in history', async ({ page }) => {
+test('[P0] opening an uploaded file route keeps the older conversation present in history', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -1418,7 +1416,7 @@ test('[P0] opening an uploaded file route keeps the older conversation present i
   await expect(historyList.locator('.chat-conv-item').filter({ hasText: firstPrompt }).first()).toBeVisible();
 });
 
-test('[P0] opening an artifact file route keeps the older conversation present in history', async ({ page }) => {
+test('[P0] opening an artifact file route keeps the older conversation present in history', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -1532,7 +1530,7 @@ test('[P0] opening an artifact file route keeps the older conversation present i
   await expect(historyList.locator('.chat-conv-item').filter({ hasText: firstPrompt }).first()).toBeVisible();
 });
 
-test('[P0] returning from a file deep-link to the project root keeps the chosen file tab active', async ({ page }) => {
+test('[P0] returning from a file deep-link to the project root keeps the chosen file tab active', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -1631,7 +1629,7 @@ test('[P0] returning from a file deep-link to the project root keeps the chosen 
   await expectAllProjectFilesInactive(page);
 });
 
-test('[P0] returning from an artifact deep-link to the project root keeps the artifact tab reachable after returning to the project root', async ({ page }) => {
+test('[P0] returning from an artifact deep-link to the project root keeps the artifact tab reachable after returning to the project root', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   const projectId = await createEmptyProject(page, 'Artifact surface root restore');
   await seedHtmlArtifact(
     page,
@@ -1659,7 +1657,7 @@ test('[P0] returning from an artifact deep-link to the project root keeps the ar
   await expect(page.getByRole('tab', { name: /conversation-root-artifact\.html/i })).toBeVisible();
 });
 
-test('[P0] a later completed run updates the workspace to the newest artifact tab', async ({ page }) => {
+test('[P0] a later completed run updates the workspace to the newest artifact tab', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -1733,7 +1731,7 @@ test('[P0] a later completed run updates the workspace to the newest artifact ta
   await expect(firstArtifactTab).toHaveAttribute('aria-selected', 'false');
 });
 
-test('[P0] reloading a project keeps the Design Files entry reachable when it was the last active workspace surface', async ({ page }) => {
+test('[P0] reloading a project keeps the Design Files entry reachable when it was the last active workspace surface', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   const pngBytes = Buffer.from(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO5W6McAAAAASUVORK5CYII=',
     'base64',
@@ -1770,7 +1768,7 @@ test('[P0] reloading a project keeps the Design Files entry reachable when it wa
   await expectAllProjectFilesActive(page);
 });
 
-test('[P0] @critical daemon error details persist between failed sends', async ({ page }) => {
+test('[P0] @critical daemon error details persist between failed sends', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   const entry = automatedUiScenarios().find((scenario) => scenario.id === 'prototype-basic');
   if (!entry) throw new Error('prototype-basic scenario missing');
 
@@ -1860,7 +1858,7 @@ test('[P0] @critical daemon error details persist between failed sends', async (
   await expect(page.locator('.msg.user').getByText('second failing prompt', { exact: true })).toBeVisible();
 });
 
-test('[P0] a successful retry after a failed send restores the workspace to a fresh artifact tab', async ({ page }) => {
+test('[P0] a successful retry after a failed send restores the workspace to a fresh artifact tab', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await page.route('**/api/agents', async (route) => {
     await route.fulfill({
       json: {
@@ -1944,7 +1942,7 @@ test('[P0] a successful retry after a failed send restores the workspace to a fr
   await expect(page.getByText('retry prompt that succeeds')).toBeVisible();
 });
 
-test('[P0] retrying a failed run does not duplicate the original user message', async ({ page }) => {
+test('[P0] retrying a failed run does not duplicate the original user message', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   let runCount = 0;
@@ -2018,7 +2016,7 @@ test('[P0] retrying a failed run does not duplicate the original user message', 
   await expect(page.locator('.msg.user', { hasText: prompt })).toHaveCount(1);
 });
 
-test('[P1] chat file links open project files in workspace tabs and keep trailing punctuation out of hrefs', async ({ page }) => {
+test('[P1] chat file links open project files in workspace tabs and keep trailing punctuation out of hrefs', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   let runCount = 0;
@@ -2075,7 +2073,7 @@ test('[P1] chat file links open project files in workspace tabs and keep trailin
   await expect(page.getByRole('tab', { name: /details\.html/i })).toHaveAttribute('aria-selected', 'true');
 });
 
-test('[P0] sending another prompt while a run is active queues it and starts it after the first run finishes', async ({ page }) => {
+test('[P0] sending another prompt while a run is active queues it and starts it after the first run finishes', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   let runCount = 0;
@@ -2177,7 +2175,7 @@ test('[P0] sending another prompt while a run is active queues it and starts it 
   );
 });
 
-test('[P0] editing a queued prompt updates the next run request before it starts', async ({ page }) => {
+test('[P0] editing a queued prompt updates the next run request before it starts', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   let runCount = 0;
@@ -2284,7 +2282,7 @@ test('[P0] editing a queued prompt updates the next run request before it starts
   );
 });
 
-test('[P0] editing a queued prompt from an artifact file route keeps the file editing surface active', async ({ page }) => {
+test('[P0] editing a queued prompt from an artifact file route keeps the file editing surface active', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   let runCount = 0;
@@ -2373,7 +2371,7 @@ test('[P0] editing a queued prompt from an artifact file route keeps the file ed
   await expect(queuedStrip).toHaveCount(0);
 });
 
-test('[P1] composer plus menu design toolbox action seeds the next run request', async ({ page }) => {
+test('[P1] composer plus menu design toolbox action seeds the next run request', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   const runBodies: Array<Record<string, unknown>> = [];
@@ -2423,7 +2421,7 @@ test('[P1] composer plus menu design toolbox action seeds the next run request',
   expect(runBodies[0]?.message).toContain('Global resource index');
 });
 
-test('[P1] composer design toolbox motion action seeds its specific prompt into the next run request', async ({ page }) => {
+test('[P1] composer design toolbox motion action seeds its specific prompt into the next run request', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   const runBodies: Array<Record<string, unknown>> = [];
@@ -2474,7 +2472,7 @@ test('[P1] composer design toolbox motion action seeds its specific prompt into 
   expect(runBodies[0]?.message).not.toContain('Creative Director orchestrator');
 });
 
-test('[P1] composer design toolbox anti-AI polish action seeds its specific prompt into the next run request', async ({ page }) => {
+test('[P1] composer design toolbox anti-AI polish action seeds its specific prompt into the next run request', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   const runBodies: Array<Record<string, unknown>> = [];
@@ -2525,7 +2523,7 @@ test('[P1] composer design toolbox anti-AI polish action seeds its specific prom
   expect(runBodies[0]?.message).not.toContain('prefers-reduced-motion fallbacks');
 });
 
-test('[P1] project composer design toolbox hides disabled skill resources', async ({ page }) => {
+test('[P1] project composer design toolbox hides disabled skill resources', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
   await routeRuntimeSkills(page);
   await routeAppConfig(page, {
@@ -2543,7 +2541,7 @@ test('[P1] project composer design toolbox hides disabled skill resources', asyn
   await expect(page.getByRole('menuitem', { name: /Disabled Runtime Skill/i })).toHaveCount(0);
 });
 
-test('[P1] completed background run sends the configured desktop notification', async ({ page }) => {
+test('[P1] completed background run sends the configured desktop notification', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   const notificationConfig = {
     soundEnabled: false,
     successSoundId: 'ding',
@@ -2696,7 +2694,7 @@ test('[P1] completed background run sends the configured desktop notification', 
     }));
 });
 
-test('[P1] failed foreground run still sends the configured desktop notification', async ({ page }) => {
+test('[P1] failed foreground run still sends the configured desktop notification', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   const notificationConfig = {
     soundEnabled: false,
     successSoundId: 'ding',
@@ -2842,7 +2840,7 @@ test('[P1] failed foreground run still sends the configured desktop notification
     }));
 });
 
-test('[P1] Browser Inspiration page_info action seeds Browser tab context into the next run request', async ({ page }) => {
+test('[P1] Browser Inspiration page_info action seeds Browser tab context into the next run request', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   const runBodies: Array<Record<string, unknown>> = [];
@@ -2887,20 +2885,20 @@ test('[P1] Browser Inspiration page_info action seeds Browser tab context into t
   await page.locator('.db-browser-use-action').filter({ hasText: /^page_info/ }).click();
 
   const input = page.getByTestId('chat-composer-input');
-  await expect(input).toContainText('@agent-browser');
-  await expect(input).toContainText('Use the selected Open Design Browser tab as the bound target.');
+  await expect(input).toContainText('Use Chrome DevTools MCP or CDP against installed Google Chrome.');
+  await expect(input).toContainText('Use the selected Clean Design Browser tab as the bound target.');
   await expect(input).toContainText('Operation: page_info');
   await expect(input).toContainText('- tab: Browser');
   await expect(input).toContainText('- url: about:blank');
 
   await page.getByTestId('chat-send').click();
-  expect(runBodies[0]?.message).toContain('@agent-browser');
+  expect(runBodies[0]?.message).toContain('Use Chrome DevTools MCP or CDP against installed Google Chrome.');
   expect(runBodies[0]?.message).toContain('Operation: page_info');
   expect(runBodies[0]?.message).toContain('Browser tab context:');
   expect(runBodies[0]?.message).toContain('- url: about:blank');
 });
 
-test('[P1] Browser Inspiration navigate action carries Browser operation contract into the next run request', async ({ page }) => {
+test('[P1] Browser Inspiration navigate action carries Browser operation contract into the next run request', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   const runBodies: Array<Record<string, unknown>> = [];
@@ -2945,7 +2943,7 @@ test('[P1] Browser Inspiration navigate action carries Browser operation contrac
   await page.locator('.db-browser-use-action').filter({ hasText: /^navigate/ }).click();
 
   const input = page.getByTestId('chat-composer-input');
-  await expect(input).toContainText('@agent-browser');
+  await expect(input).toContainText('Use Chrome DevTools MCP or CDP against installed Google Chrome.');
   await expect(input).toContainText('Operation: navigate');
   await expect(input).toContainText('Input contract: url / domain / search terms');
   await expect(input).toContainText('Navigate the bound Browser tab to the requested URL');
@@ -2956,7 +2954,7 @@ test('[P1] Browser Inspiration navigate action carries Browser operation contrac
   expect(runBodies[0]?.message).toContain('First confirm the bound tab URL/title');
 });
 
-test('[P1] Browser Inspiration page_info carries the active Browser URL context into the next run request', async ({ page }) => {
+test('[P1] Browser Inspiration page_info carries the active Browser URL context into the next run request', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   const runBodies: Array<Record<string, unknown>> = [];
@@ -3015,7 +3013,7 @@ test('[P1] Browser Inspiration page_info carries the active Browser URL context 
   expect(runBodies[0]?.message).toContain(`- url: ${expectedUrl}`);
 });
 
-test('[P1] Browser Inspiration page_info carries a loaded page title into the next run request', async ({ page }) => {
+test('[P1] Browser Inspiration page_info carries a loaded page title into the next run request', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   const runBodies: Array<Record<string, unknown>> = [];
@@ -3090,7 +3088,7 @@ test('[P1] Browser Inspiration page_info carries a loaded page title into the ne
   expect(runBodies[0]?.message).toContain('- title: Browser Fixture Title');
 });
 
-test('[P1] inline question form Skip all sends structured skipped answers into the next run request', async ({ page }) => {
+test('[P1] inline question form Skip all sends structured skipped answers into the next run request', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   const runBodies: Array<Record<string, unknown>> = [];
@@ -3190,7 +3188,7 @@ test('[P1] inline question form Skip all sends structured skipped answers into t
   ).toBe(true);
 });
 
-test('[P1] inline question form submits selected answers into the next run request', async ({ page }) => {
+test('[P1] inline question form submits selected answers into the next run request', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   await routeMockAgents(page);
 
   const runBodies: Array<Record<string, unknown>> = [];
@@ -3292,7 +3290,7 @@ test('[P1] inline question form submits selected answers into the next run reque
   ).toBe(true);
 });
 
-test('[P1] project composer working directory replace and clear update linked dirs metadata', async ({ page }) => {
+test('[P1] project composer working directory replace and clear update linked dirs metadata', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   const workingDir = process.cwd();
   const workingDirLabel = workingDir.split(/[\\/]/).at(-1) ?? workingDir;
   const patchBodies: Array<Record<string, unknown>> = [];
@@ -3338,7 +3336,7 @@ test('[P1] project composer working directory replace and clear update linked di
     .toMatchObject({ linkedDirs: [] });
 });
 
-test('[P1] project composer working directory rejects stale folder without promoting it to recents', async ({ page }) => {
+test('[P1] project composer working directory rejects stale folder without promoting it to recents', { timeout: process.env.CI ? 90_000 : 60_000 }, async ({ page }) => {
   const staleDir = '/Users/mac/open-design/open-design/missing-linked-dir';
   const patchBodies: Array<Record<string, unknown>> = [];
   const recentDirPutBodies: Array<Record<string, unknown>> = [];

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { setTimeout as delay } from "node:timers/promises";
 // asset-harvest.mjs — 把目标页真实用到的图片/字体/媒体"想尽一切办法"全部拔到本地。
 //
 // 为什么用真浏览器而不是裸 fetch:
@@ -26,7 +27,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { loadPlaywright, launchChromium } from "./lib/playwright-loader.mjs";
+import { launchChrome, openPage } from "./lib/chrome.mjs";
 
 function usage() {
   console.log(`asset-harvest.mjs — 抓取页面真实用到的图片/字体/媒体(含第三方 CDN)并生成本地映射
@@ -145,20 +146,21 @@ function rewriteFontCss(cssText, cssUrl, urlToLocal) {
   });
 }
 
-async function downloadAll(entries, ctx, args, refererUrl) {
+async function fetchPublicAsset(url, referer) {
+  const response = await fetch(url, { headers: { referer, accept: "*/*" }, signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return Buffer.from(await response.arrayBuffer());
+}
+
+async function downloadAll(entries, responses, args, refererUrl) {
   const results = [];
   const outDir = path.resolve(args.outDir);
   for (const entry of entries) {
     const rel = localPathFor(entry.kind, entry.url);
     const dest = path.join(outDir, rel);
     try {
-      const resp = ctx
-        ? await ctx.request.get(entry.url, { headers: { referer: refererUrl }, maxRedirects: 5 })
-        : await fetch(entry.url, { headers: { referer: refererUrl, accept: "*/*" } });
-      const ok = ctx ? resp.ok() : resp.ok;
-      const status = ctx ? resp.status() : resp.status;
-      if (!ok) throw new Error(`HTTP ${status}`);
-      const buffer = ctx ? await resp.body() : Buffer.from(await resp.arrayBuffer());
+      const captured = responses.get(entry.url);
+      const buffer = captured?.ok() ? await captured.buffer() : await fetchPublicAsset(entry.url, refererUrl);
       if (buffer.length > args.maxBytes) throw new Error(`exceeds --max-bytes (${buffer.length})`);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.writeFileSync(dest, buffer);
@@ -188,30 +190,30 @@ try {
     if (!candidates.has(url)) candidates.set(url, { url, kind, via });
   };
 
-  let ctx = null;
+  const responses = new Map();
   let browser = null;
   if (!args.reconOnly) {
-    const pw = loadPlaywright();
-    browser = await launchChromium(pw.chromium);
-    ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
-    const page = await ctx.newPage();
+    browser = await launchChrome();
+    const page = await openPage(browser, 1440, 900, 2);
     page.on("response", (resp) => {
       try {
         const kind = classify(resp.url(), resp.request().resourceType(), resp.headers()["content-type"]);
-        if (kind) addCandidate(resp.url(), kind, "network");
+        if (kind) {
+          responses.set(resp.url(), resp);
+          addCandidate(resp.url(), kind, "network");
+        }
       } catch {}
     });
     console.log(`▸ 加载 + 全程滚动捕获资产请求: ${pageUrl}`);
-    await page.goto(pageUrl, { waitUntil: "networkidle", timeout: 90000 }).catch((e) => console.warn("  goto:", e.message));
+    await page.goto(pageUrl, { waitUntil: "networkidle0", timeout: 90000 }).catch((e) => console.warn("  goto:", e.message));
     const total = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y <= total; y += args.scrollStep) {
       await page.evaluate((yy) => window.scrollTo(0, yy), y);
-      await page.waitForTimeout(180);
+      await delay(180);
     }
-    await page.waitForTimeout(args.settle);
+    await delay(args.settle);
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.waitForTimeout(800);
-    await page.close();
+    await delay(800);
   }
 
   if (recon) {
@@ -223,7 +225,7 @@ try {
   const imageCount = entries.filter((e) => e.kind === "image").length;
   console.log(`▸ 候选资产 ${entries.length} 个(图片 ${imageCount} / 字体 ${fontCount})，开始下载…`);
 
-  const results = await downloadAll(entries, ctx, args, pageUrl);
+  const results = await downloadAll(entries, responses, args, pageUrl);
 
   // 自托管 @font-face: 抓 webfont CSS(typekit/google fonts) + recon 里的 @font-face
   // 规则，把 url() 改写成本地字体路径，汇成一份 fonts.css。

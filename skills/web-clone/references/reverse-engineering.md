@@ -6,7 +6,7 @@
 
 ## 通用拆解步骤
 
-1. **先拿单文件源码**。很多 demo 站全自包含在一个 HTML 里（GitHub raw / 浏览器查看源代码），别急着上 Playwright 抓站。
+1. **先拿单文件源码**。很多 demo 站全自包含在一个 HTML 里（GitHub raw / 浏览器查看源代码），别急着上 Chrome CDP 抓站。
 2. **数 canvas、读 SVG defs、grep shader**：几个 `<canvas>`？有没有 `<filter>`？着色器脚本在哪？——这三样决定渲染架构。
 3. **判断"WebGL 在算什么"**（关键，决定要不要相信二手分析）：
    - grep `texture2D` / `sampler2D` → 在采样纹理 / 帧缓冲
@@ -31,4 +31,4 @@
 
 ## 验证（硬要求）
 起本地服务器 → 浏览器打开 → 抓 console（不能有 JS/WebGL 编译错误）→ 截图对照原站。
-诚实记录验证不了的部分：例如 Playwright 合成 PointerEvent `isTrusted=false` 触发不了拖拽命中逻辑——**如实写进 NOTES，别伪造"拖动成功"**。物理类站可用"两次加载初始状态不同"间接证明引擎在跑。
+诚实记录验证不了的部分：例如 脚本合成的 PointerEvent `isTrusted=false` 触发不了拖拽命中逻辑——**如实写进 NOTES，别伪造"拖动成功"**。物理类站可用"两次加载初始状态不同"间接证明引擎在跑。

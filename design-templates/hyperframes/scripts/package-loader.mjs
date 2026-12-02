@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { accessSync, constants, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { basename, delimiter, dirname, join, parse, resolve } from "node:path";
@@ -56,6 +56,16 @@ export function hyperframesPackageSpec(packageName) {
     );
   }
   return `${packageName}@${version}`;
+}
+
+export function configureInstalledChrome() {
+  const chrome = process.platform === "darwin"
+    ? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+    : "/usr/bin/google-chrome";
+  accessSync(chrome, constants.X_OK);
+  process.env.HYPERFRAMES_BROWSER_PATH = chrome;
+  process.env.HYPERFRAMES_NO_TELEMETRY = "1";
+  process.env.PUPPETEER_SKIP_DOWNLOAD = "true";
 }
 
 function resolvePackageEntry(packageName) {
@@ -226,6 +236,13 @@ function ancestors(start) {
 
 function bootstrapWithNpmInstall(packageNames) {
   const installRoot = mkdtempSync(join(tmpdir(), "hyperframes-skill-deps-"));
+  // Producer bundles a browser engine that uses puppeteer-core. Replace its
+  // unused full-Puppeteer dependency even in the one-off helper install.
+  writeFileSync(join(installRoot, "package.json"), JSON.stringify({
+    name: "clean-design-hyperframes-tools",
+    private: true,
+    overrides: { puppeteer: "npm:puppeteer-core@25.13.0" },
+  }));
   const installResult = spawnSync(
     process.platform === "win32" ? "npm.cmd" : "npm",
     [

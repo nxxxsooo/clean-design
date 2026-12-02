@@ -1,20 +1,18 @@
-import { expect, test } from '@/playwright/suite';
-import type { Locator, Page } from '@playwright/test';
+import { expect, test } from '@/cdp/suite';
+import type { Locator, Page } from '@/cdp/browser';
 
 import {
   openSettingsDialog,
   waitForLoadingToClear,
-} from '@/playwright/app';
-import { routeAgents } from '@/playwright/mock-factory';
+} from '@/cdp/app';
+import { routeAgents } from '@/cdp/mock-factory';
 import { T } from '@/timeouts';
 
 const LOCAL_CLI_LABEL = /Local CLI|本机 CLI|本地 CLI/i;
 const MODEL_POPOVER_SELECTOR = '.model-select-searchable__popover';
 const STORAGE_KEY = 'clean-design:config';
 
-test.describe.configure({ timeout: T.xlong });
-
-test('[P0] @critical first local setup selects an allowlisted CLI and persists its model', async ({ page }) => {
+test('[P0] @critical first local setup selects an allowlisted CLI and persists its model', { timeout: T.xlong }, async ({ page }) => {
   await openFirstSetup(page, {
     mode: 'daemon',
     agentId: null,
@@ -30,7 +28,7 @@ test('[P0] @critical first local setup selects an allowlisted CLI and persists i
   await dialog.getByRole('combobox', { name: 'Model', exact: true }).click();
   await page
     .getByTestId('settings-agent-model-popover-codex')
-    .getByRole('option', { name: /GPT 5\.5/i })
+    .getByRole('option', { name: 'GPT 5.6 Sol' })
     .click();
 
   await expect.poll(() => readStoredConfig(page)).toMatchObject({
@@ -47,10 +45,10 @@ test('[P0] @critical first local setup selects an allowlisted CLI and persists i
   const reopened = await openSettingsDialog(page);
   await reopened.getByRole('tab', { name: LOCAL_CLI_LABEL }).click();
   await reopened.getByTestId('settings-agent-select-codex').click();
-  await expect(reopened.getByRole('combobox', { name: 'Model', exact: true })).toContainText(/GPT 5\.5/i);
+  await expect(reopened.getByRole('combobox', { name: 'Model', exact: true })).toContainText('GPT 5.6 Sol');
 });
 
-test('[P1] first BYOK setup discovers models, tests the provider, and persists selection', async ({ page }) => {
+test('[P1] first BYOK setup discovers models, tests the provider, and persists selection', { timeout: T.xlong }, async ({ page }) => {
   const modelRequests: Array<Record<string, unknown>> = [];
   const connectionRequests: Array<Record<string, unknown>> = [];
 

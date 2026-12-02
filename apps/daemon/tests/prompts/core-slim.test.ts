@@ -57,7 +57,7 @@ const repoRoot = path.resolve(__dirname, '../../../..');
 // dropped as collateral: the seed-copy rule ("Copy the seed and paste its
 // layouts") that keeps skills from writing CSS from scratch, and the
 // unconditional own-browser ban on preview (the softened "probes first"
-// wording let a run reach for Playwright after an export failure in the
+// wording let a run reach for Chrome CDP after an export failure in the
 // 2026-07-13 slim-tool-economy eval, v1_001 turn 3).
 // Bumped from 15_616 for the form-prefill contract: every <question-form>
 // question ships a brief-inferred recommended `default` so the user can
@@ -209,7 +209,7 @@ describe('renderSlimCoreCharter — frozen protocol markers', () => {
   it('separates the optional preview budget from final delivery exports', () => {
     expect(charter).toContain('ONE optional preview directly');
     expect(charter).toContain('`"$OD_NODE_BIN" "$OD_BIN" export <file>');
-    expect(charter).toContain('never your own browser (no Playwright/headless), even after a failure');
+    expect(charter).toContain('never your own browser (no independent headless session), even after a failure');
     expect(charter).toContain('No help/env/path probes first');
     expect(charter).toContain('after failure, run at most one diagnostic');
     expect(charter).toContain('retry only after fixing the cause');

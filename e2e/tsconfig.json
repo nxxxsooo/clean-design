@@ -22,8 +22,8 @@
     "types": ["node", "vitest"]
   },
   "include": [
-    "playwright.config.ts",
-    "playwright.visual.config.ts",
+    "cdp.config.ts",
+    "cdp.visual.config.ts",
     "vitest.config.ts",
     "lib/**/*.ts",
     "resources/**/*.ts",

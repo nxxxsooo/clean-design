@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test';
+import type { Page, Route } from '@/cdp/browser';
 
 export const STORAGE_KEY = 'clean-design:config';
 

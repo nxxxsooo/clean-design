@@ -420,7 +420,7 @@ export function MemoryModelInline({
   // this picker (or instances rendered alongside other Memory pickers)
   // never collide on a global selector. The select uses
   // `aria-labelledby` to point at *just* the short title — never the
-  // hint paragraph, never the flash status — so Playwright's
+  // hint paragraph, never the flash status — so Chrome CDP's
   // `getByLabel('Memory model')` resolves to a single combobox and
   // `getByLabel('API key' / 'Model')` on the surrounding chat form
   // can't accidentally cross-match the hint copy here.

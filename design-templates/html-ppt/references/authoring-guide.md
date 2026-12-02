@@ -114,10 +114,8 @@ Walk through every slide with ← →. Press:
 Output is 1920×1080 by default. Change in `render.sh` if the user wants 3:4
 for 小红书图文 (1242×1660).
 
-The renderer uses Playwright's managed Chromium. Do not replace it with
-`/Applications/Google Chrome.app` or another user-profile Chrome launch on
-macOS. If the managed renderer fails once, report the error and stop instead of
-retrying alternate Chrome commands.
+The renderer uses installed Google Chrome with a disposable profile. Install
+Google Chrome before rendering PNGs.
 
 ## 10. What to NOT do
 

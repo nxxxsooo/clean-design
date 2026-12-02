@@ -1,5 +1,5 @@
-import { expect } from '@playwright/test';
-import type { Page } from '@playwright/test';
+import { expect } from './browser.ts';
+import type { Page } from './browser.ts';
 
 import { T } from '@/timeouts';
 

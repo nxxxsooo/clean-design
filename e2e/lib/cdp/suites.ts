@@ -1,4 +1,4 @@
-export type UiPlaywrightGroup = {
+export type UiCDPGroup = {
   files: readonly string[];
   grep: string;
   workers?: number;
@@ -41,7 +41,7 @@ export const uiP0Groups = {
       "ui/settings-local-cli-codex-fallback.test.ts",
     ],
   },
-} as const satisfies Record<string, UiPlaywrightGroup>;
+} as const satisfies Record<string, UiCDPGroup>;
 
 export type UiP0GroupName = keyof typeof uiP0Groups;
 
@@ -68,7 +68,7 @@ const uiP0CoverageFiles = [
   "ui/settings-local-cli-codex-fallback.test.ts",
 ] as const;
 
-export function getUiP0Group(name: string): UiPlaywrightGroup | undefined {
+export function getUiP0Group(name: string): UiCDPGroup | undefined {
   return uiP0Groups[name as UiP0GroupName];
 }
 
@@ -76,7 +76,7 @@ export function listUiP0GroupNames(): string[] {
   return Object.keys(uiP0Groups).sort();
 }
 
-export function validatePlaywrightSuiteTopology(): string[] {
+export function validateCDPSuiteTopology(): string[] {
   const errors: string[] = [];
   const knownGroups = new Set(Object.keys(uiP0Groups));
   const coverageFiles = sortedUnique(uiP0CoverageFiles);

@@ -53,6 +53,8 @@ interface CuratedSkill {
   // Optional warning for catalogue entries whose upstream workflow depends on
   // assets or scripts that are not bundled by this repository.
   catalogueOnlyNote?: string;
+  // Local procedure for entries whose upstream scripts should not be installed.
+  usage?: string;
 }
 
 const CATALOGUE: CuratedSkill[] = [
@@ -1002,12 +1004,14 @@ const CATALOGUE: CuratedSkill[] = [
   {
     id: 'screenshots-marketing',
     description:
-      'Generate marketing screenshots with Playwright. Useful for landing-page hero shots, App Store screenshots, and changelog visuals.',
-    triggers: ['marketing screenshot', 'playwright screenshot', 'hero shot', 'app store screenshot'],
+      'Generate marketing screenshots with installed Google Chrome over CDP. Useful for landing-page hero shots, App Store screenshots, and changelog visuals.',
+    triggers: ['marketing screenshot', 'chrome screenshot', 'hero shot', 'app store screenshot'],
     mode: 'image',
     category: 'screenshots',
     upstream: 'https://github.com/Shpigford/screenshots',
     attribution: 'Curated from @Shpigford.',
+    usage:
+      'Use installed Google Chrome with an isolated headless profile through Chrome DevTools MCP or a CDP script. Use the upstream workflow as a reference only.',
   },
   {
     id: 'full-page-screenshot',
@@ -1084,6 +1088,7 @@ function buildBody(s: CuratedSkill): string {
   lines.push('');
   lines.push('## How to use');
   lines.push('');
+  if (s.usage) return [...lines, s.usage, ''].join('\n');
   lines.push(
     'This catalogue entry advertises the skill in Open Design so the agent',
   );

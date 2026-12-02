@@ -3,7 +3,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getUiP0Group, listUiP0GroupNames, uiP0Groups } from '../lib/playwright/suites.ts';
+import { getUiP0Group, listUiP0GroupNames, uiP0Groups } from '../lib/cdp/suites.ts';
 
 const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const e2eDir = path.resolve(scriptDir, '..');
@@ -22,7 +22,7 @@ const commandName = process.argv[2] ?? 'help';
 const command = commands[commandName];
 
 if (command == null) {
-  console.error(`Unknown e2e Playwright helper command: ${commandName}`);
+  console.error(`Unknown e2e CDP helper command: ${commandName}`);
   printUsage();
   process.exitCode = 1;
 } else {
@@ -36,7 +36,7 @@ async function cleanArtifacts(): Promise<void> {
     path.join(uiDir, 'reports', 'test-results'),
     path.join(uiDir, 'reports', 'visual-test-results'),
     path.join(uiDir, 'reports', 'html'),
-    path.join(uiDir, 'reports', 'playwright-html-report'),
+    path.join(uiDir, 'reports', 'cdp-html-report'),
     path.join(uiDir, 'reports', 'results.json'),
     path.join(uiDir, 'reports', 'visual-results.json'),
     path.join(uiDir, 'reports', 'visual-screenshots'),
@@ -49,7 +49,7 @@ async function cleanArtifacts(): Promise<void> {
   await mkdir(path.join(uiDir, 'reports', 'test-results'), { recursive: true });
   await mkdir(path.join(uiDir, '.od-data'), { recursive: true });
 
-  console.log('Cleaned e2e UI Playwright artifacts.');
+  console.log('Cleaned e2e UI CDP artifacts.');
 }
 
 async function listUiGroups(): Promise<void> {
@@ -78,11 +78,11 @@ async function runUiGroup(): Promise<void> {
     return;
   }
 
-  const args = ['test', '-c', 'playwright.config.ts', ...group.files, '--grep', group.grep];
+  const args = ['run', '-c', 'cdp.config.ts', ...group.files, '-t', group.grep];
   if (group.workers != null) {
-    args.push(`--workers=${group.workers}`);
+    args.push(`--maxWorkers=${group.workers}`);
   }
-  const child = spawn('playwright', args, {
+  const child = spawn('vitest', args, {
     stdio: 'inherit',
     shell: false,
   });
@@ -95,10 +95,10 @@ async function runUiGroup(): Promise<void> {
 }
 
 function printUsage(): void {
-  console.log(`Usage: tsx scripts/playwright.ts <command>
+  console.log(`Usage: tsx scripts/cdp.ts <command>
 
 Commands:
-  clean                   Remove e2e UI Playwright runtime data and reports
+  clean                   Remove e2e UI CDP runtime data and reports
   list-ui-groups [--json] List named UI P0 groups
   run-ui-group <name>     Run a named UI P0 group
   help                    Show this help

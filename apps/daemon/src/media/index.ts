@@ -51,7 +51,8 @@
 // so the CLI can exit non-zero and the agent can't silently narrate the
 // placeholder as the final result.
 
-import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { access, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
 import { execFile as execFileCb, spawn } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
@@ -4014,7 +4015,7 @@ async function renderHyperFramesViaCli(ctx: MediaContext, projectDir: string, on
     compAbs,
     compRel,
     'hyperframes.json',
-    'Run `npx hyperframes init "$OD_PROJECT_DIR/$COMP_REL" --example blank --skip-skills --non-interactive` before editing the composition.',
+    'Run `HYPERFRAMES_NO_TELEMETRY=1 npx hyperframes@0.10.8 init "$OD_PROJECT_DIR/$COMP_REL" --example blank --skip-skills --non-interactive` before editing the composition.',
   );
   await assertHyperFramesCompositionFile(
     compAbs,
@@ -4079,13 +4080,19 @@ async function assertHyperFramesCompositionFile(
  * agent's chat tool shows a long quiet spinner — users can't tell
  * whether anything is happening.
  */
-function runHyperFramesRender(compAbs: string, tmpOutput: string, onProgress?: ProgressFn): Promise<void> {
+async function runHyperFramesRender(compAbs: string, tmpOutput: string, onProgress?: ProgressFn): Promise<void> {
+  const chrome = process.platform === 'darwin'
+    ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+    : '/usr/bin/google-chrome';
+  await access(chrome, constants.X_OK).catch((cause: unknown) => {
+    throw new Error(`HyperFrames requires installed Google Chrome at ${chrome}`, { cause });
+  });
   return new Promise<void>((resolve, reject) => {
     const child = spawn(
       'npx',
       [
         '-y',
-        'hyperframes',
+        'hyperframes@0.10.8',
         'render',
         compAbs,
         '--output',
@@ -4097,7 +4104,12 @@ function runHyperFramesRender(compAbs: string, tmpOutput: string, onProgress?: P
         // Inherit env so npx can find the cached hyperframes install
         // and any user-level node config. stdin closed (HF doesn't
         // read from it), stdout/stderr piped so we can stream.
-        env: process.env,
+        env: {
+          ...process.env,
+          HYPERFRAMES_BROWSER_PATH: chrome,
+          HYPERFRAMES_NO_TELEMETRY: '1',
+          PUPPETEER_SKIP_DOWNLOAD: 'true',
+        },
         stdio: ['ignore', 'pipe', 'pipe'],
       },
     );

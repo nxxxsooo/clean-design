@@ -1,16 +1,14 @@
-import { expect, test } from '@/playwright/suite';
-import { ensureRailOpen, openNewProjectModal as openNewProjectModalFromProjects } from '@/playwright/rail';
-import type { Locator, Page } from '@playwright/test';
-import { applyStandardMocks } from '@/playwright/mock-factory';
+import { expect, test } from '@/cdp/suite';
+import { ensureRailOpen, openNewProjectModal as openNewProjectModalFromProjects } from '@/cdp/rail';
+import type { Locator, Page } from '@/cdp/browser';
+import { applyStandardMocks } from '@/cdp/mock-factory';
 import { T } from '@/timeouts';
-
-test.describe.configure({ timeout: T.xlong });
 
 test.beforeEach(async ({ page }) => {
   await applyStandardMocks(page);
 });
 
-test('[P0] @critical home loads with the primary entry controls', async ({ page }) => {
+test('[P0] @critical home loads with the primary entry controls', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   // The rail is collapsed by default — the hero owns the first screen and the
@@ -23,7 +21,7 @@ test('[P0] @critical home loads with the primary entry controls', async ({ page 
   await expect(page.getByTestId('entry-nav-new-project')).toBeVisible();
 });
 
-test('[P0] @critical settings dialog is reachable from home', async ({ page }) => {
+test('[P0] @critical settings dialog is reachable from home', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   // The home settings entry is a menu: open it, then the "Settings" item
@@ -35,7 +33,7 @@ test('[P0] @critical settings dialog is reachable from home', async ({ page }) =
   await expect(settingsDialog.getByRole('heading', { name: 'Execution mode' })).toBeVisible();
 });
 
-test('[P0] @critical prototype project creation reaches the workspace shell', async ({ page }) => {
+test('[P0] @critical prototype project creation reaches the workspace shell', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
   await openNewProjectModal(page);
   await page.getByTestId('new-project-tab-prototype').click();

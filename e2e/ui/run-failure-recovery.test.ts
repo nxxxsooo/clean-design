@@ -1,18 +1,18 @@
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { expect, test } from '@/playwright/suite';
-import type { Page } from '@playwright/test';
+import { expect, test } from '@/cdp/suite';
+import type { Page } from '@/cdp/browser';
 
 import {
   createProjectViaApi,
   gotoProject,
   putAppConfig,
   seedBrowserConfig,
-} from '@/playwright/app';
-import { runErrorCard } from '@/playwright/chat';
-import { createFakeAgentRuntimes } from '@/playwright/fake-agents';
-import { routeAgents } from '@/playwright/mock-factory';
+} from '@/cdp/app';
+import { runErrorCard } from '@/cdp/chat';
+import { createFakeAgentRuntimes } from '@/cdp/fake-agents';
+import { routeAgents } from '@/cdp/mock-factory';
 import { T } from '@/timeouts';
 
 let codexRuntime: Awaited<ReturnType<typeof createFakeAgentRuntimes>>['codex'];
@@ -42,14 +42,12 @@ const ANTIGRAVITY_AGENT = {
   models: [{ id: 'default', label: 'Default' }],
 };
 
-test.describe.configure({ timeout: T.xlong });
-
 test.beforeAll(async () => {
   const runtimes = await createFakeAgentRuntimes(['codex']);
   codexRuntime = runtimes.codex;
 });
 
-test('[P0] upstream outages keep generic Retry available', async ({ page }) => {
+test('[P0] upstream outages keep generic Retry available', { timeout: T.xlong }, async ({ page }) => {
   await stubCatalogsEmpty(page);
   await stubRuntimeAgents(page);
   const root = join(tmpdir(), `clean-design-upstream-ui-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
@@ -90,7 +88,7 @@ test('[P0] upstream outages keep generic Retry available', async ({ page }) => {
   await expect(page.getByText(/Model call failed/i)).toHaveCount(0);
 });
 
-test('[P1] zh-CN run failure guidance shows actionable copy and expandable raw source', async ({ page }) => {
+test('[P1] zh-CN run failure guidance shows actionable copy and expandable raw source', { timeout: T.xlong }, async ({ page }) => {
   await page.addInitScript(() => {
     window.localStorage.setItem('open-design:locale', 'zh-CN');
     window.localStorage.setItem('open-design:locale-source', 'manual');
@@ -145,7 +143,7 @@ test('[P1] zh-CN run failure guidance shows actionable copy and expandable raw s
   await expect(card.locator('.run-error__source-full')).toContainText(rawDetail);
 });
 
-test('[P0] Antigravity rate limits offer terminal model switching', async ({ page }) => {
+test('[P0] Antigravity rate limits offer terminal model switching', { timeout: T.xlong }, async ({ page }) => {
   await stubCatalogsEmpty(page);
   await stubRuntimeAgents(page);
   let oauthLaunchCalls = 0;

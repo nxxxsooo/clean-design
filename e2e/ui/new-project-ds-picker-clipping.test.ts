@@ -1,7 +1,7 @@
-import type { Page } from '@playwright/test';
-import { expect, test } from '@/playwright/suite';
-import { openNewProjectModal } from '@/playwright/rail';
-import { routeAgents } from '../lib/playwright/mock-factory.js';
+import type { Page } from '@/cdp/browser';
+import { expect, test } from '@/cdp/suite';
+import { openNewProjectModal } from '@/cdp/rail';
+import { routeAgents } from '../lib/cdp/mock-factory.js';
 
 // Repro for #4303: the New Project → "Design system" dropdown renders
 // misaligned/truncated. The local picker (NewProjectPanel.tsx) opens its

@@ -13,7 +13,8 @@
 import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 
-import { chromium, expect as playwrightExpect, type Browser, type Page } from '@playwright/test';
+import { newTestPage, expect as cdpExpect, type Browser, type Page } from '@/cdp/browser';
+import { launchChrome } from '@/cdp/chrome';
 import { afterEach, describe, expect, test } from 'vitest';
 
 import { createFakeAgentRuntimes } from '@/fake-agents';
@@ -33,10 +34,16 @@ type ProjectResponse = {
 
 describe('dialog send-now interrupt', () => {
   let browser: Browser | null = null;
+  let page: Page | null = null;
 
   afterEach(async () => {
-    await browser?.close();
-    browser = null;
+    try {
+      await page?.close();
+    } finally {
+      await browser?.close();
+      page = null;
+      browser = null;
+    }
   });
 
   test('interrupts the in-flight run and dispatches the queued turn when send-now is clicked', async () => {
@@ -71,9 +78,9 @@ describe('dialog send-now interrupt', () => {
         },
       });
 
-      browser = await chromium.launch();
-      const context = await browser.newContext({ baseURL: webUrl });
-      await context.addInitScript(({ key, codexEnv }) => {
+      browser = await launchChrome();
+      page = await newTestPage(browser, webUrl);
+      await page.addInitScript(({ key, codexEnv }) => {
         window.localStorage.setItem(
           key,
           JSON.stringify({
@@ -91,7 +98,6 @@ describe('dialog send-now interrupt', () => {
         );
       }, { key: STORAGE_KEY, codexEnv: fakeAgents.codex.env });
 
-      const page = await context.newPage();
       page.setDefaultNavigationTimeout(T.xlong);
       await page.goto('/', { waitUntil: 'domcontentloaded' });
       await waitForLoadingToClear(page);
@@ -105,7 +111,7 @@ describe('dialog send-now interrupt', () => {
 
       // Type a second turn while busy; it is queued (no new run yet).
       await queueComposerTurn(page, QUEUED_PROMPT);
-      await playwrightExpect(page.getByTestId('chat-queued-send-strip')).toBeVisible();
+      await cdpExpect(page.getByTestId('chat-queued-send-strip')).toBeVisible();
 
       // Click send-now on the queued item: the held run must be canceled and
       // the queued turn dispatched as a brand-new run.
@@ -128,17 +134,17 @@ describe('dialog send-now interrupt', () => {
       expect(queuedRunId).not.toBe(heldRunId);
 
       // The queued strip drains once its only item has been dispatched.
-      await playwrightExpect(page.getByTestId('chat-queued-send-strip')).toHaveCount(0);
-    });
+      await cdpExpect(page.getByTestId('chat-queued-send-strip')).toHaveCount(0);
+    }, { env: { OD_WEB_OUTPUT_MODE: 'server' } });
   }, 180_000);
 });
 
 async function expectWorkspaceReady(page: Page) {
   await waitForLoadingToClear(page);
-  await playwrightExpect(page).toHaveURL(/\/projects\//);
-  await playwrightExpect(page.getByTestId('chat-composer')).toBeVisible({ timeout: T.long });
-  await playwrightExpect(page.getByTestId('chat-composer-input')).toBeVisible({ timeout: T.long });
-  await playwrightExpect(page.getByTestId('file-workspace')).toBeVisible({ timeout: T.long });
+  await cdpExpect(page).toHaveURL(/\/projects\//);
+  await cdpExpect(page.getByTestId('chat-composer')).toBeVisible({ timeout: T.long });
+  await cdpExpect(page.getByTestId('chat-composer-input')).toBeVisible({ timeout: T.long });
+  await cdpExpect(page.getByTestId('file-workspace')).toBeVisible({ timeout: T.long });
 }
 
 async function waitForLoadingToClear(page: Page) {
@@ -149,7 +155,7 @@ async function waitForLoadingToClear(page: Page) {
 // Send a turn that starts a run immediately (conversation idle). Returns the runId.
 async function sendComposerTurn(page: Page, prompt: string): Promise<string> {
   const input = page.getByTestId('chat-composer-input');
-  await playwrightExpect(input).toBeVisible({ timeout: 5_000 });
+  await cdpExpect(input).toBeVisible({ timeout: 5_000 });
   await input.click();
   await input.fill(prompt);
   const responsePromise = page.waitForResponse(
@@ -172,12 +178,12 @@ async function queueComposerTurn(page: Page, prompt: string) {
   const input = page.getByTestId('chat-composer-input');
   await input.click();
   await input.fill(prompt);
-  await playwrightExpect(page.getByTestId('chat-send')).toBeEnabled();
+  await cdpExpect(page.getByTestId('chat-send')).toBeEnabled();
   await page.getByTestId('chat-send').click();
 }
 
 async function waitForRunStatusIs(webUrl: string, runId: string, status: string) {
-  await playwrightExpect
+  await cdpExpect
     .poll(
       async () => {
         const run = await requestJson<{ status: string }>(

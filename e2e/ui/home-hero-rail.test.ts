@@ -1,9 +1,7 @@
-import { expect, test } from '@/playwright/suite';
-import type { Page } from '@playwright/test';
-import { routeAgents } from '@/playwright/mock-factory';
+import { expect, test } from '@/cdp/suite';
+import type { Page } from '@/cdp/browser';
+import { routeAgents } from '@/cdp/mock-factory';
 import { T } from '@/timeouts';
-
-test.describe.configure({ timeout: T.xlong });
 
 const STORAGE_KEY = 'clean-design:config';
 const LOCALE_KEY = 'open-design:locale';
@@ -421,7 +419,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('[P1] home left rail expands and collapses from the shell controls', async ({ page }) => {
+test('[P1] home left rail expands and collapses from the shell controls', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const shell = page.locator('.entry');
@@ -446,7 +444,7 @@ test('[P1] home left rail expands and collapses from the shell controls', async 
   await expect(expand).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('[P1] home composer plus menu exposes local attachment and internal catalog entries', async ({ page }) => {
+test('[P1] home composer plus menu exposes local attachment and internal catalog entries', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const input = page.getByTestId('home-hero-input');
@@ -463,7 +461,7 @@ test('[P1] home composer plus menu exposes local attachment and internal catalog
   await expect(page.getByTestId('home-hero-staged-files')).toContainText('package.json');
 });
 
-test('[P1] home composer plus menu opens project, local code, Figma help, and design system context actions', async ({ page }) => {
+test('[P1] home composer plus menu opens project, local code, Figma help, and design system context actions', { timeout: T.xlong }, async ({ page }) => {
   const referenceProject = {
     id: 'ref-home-project',
     name: 'Reference Home Project',
@@ -549,7 +547,7 @@ test('[P1] home composer plus menu opens project, local code, Figma help, and de
   await expect(page.getByTestId('project-ds-picker-popover')).toBeVisible();
 });
 
-test('[P1] home Figma import uploads a .fig file into a new project and opens it with the suggested prompt', async ({ page }) => {
+test('[P1] home Figma import uploads a .fig file into a new project and opens it with the suggested prompt', { timeout: T.xlong }, async ({ page }) => {
   const projectId = 'home-figma-file-project';
   const conversationId = 'conv-home-figma-file';
   const createBodies: Array<Record<string, unknown>> = [];
@@ -663,7 +661,7 @@ test('[P1] home Figma import uploads a .fig file into a new project and opens it
   await expect(page).toHaveURL(new RegExp(`/projects/${projectId}`));
 });
 
-test('[P1] home Figma URL import creates a project with the migration prompt', async ({ page }) => {
+test('[P1] home Figma URL import creates a project with the migration prompt', { timeout: T.xlong }, async ({ page }) => {
   const projectId = 'home-figma-url-project';
   const conversationId = 'conv-home-figma-url';
   const createBodies: Array<Record<string, unknown>> = [];
@@ -720,7 +718,7 @@ test('[P1] home Figma URL import creates a project with the migration prompt', a
   await expect(page).toHaveURL(new RegExp(`/projects/${projectId}`));
 });
 
-test('[P1] home composer sends referenced workspace context into project creation', async ({ page }) => {
+test('[P1] home composer sends referenced workspace context into project creation', { timeout: T.xlong }, async ({ page }) => {
   const createBodies: Array<Record<string, any>> = [];
   const referenceProject = {
     id: 'ref-home-payload',
@@ -805,7 +803,7 @@ test('[P1] home composer sends referenced workspace context into project creatio
   ]);
 });
 
-test('[P1] home staged workspace context auto-sends into the first project run', async ({ page }) => {
+test('[P1] home staged workspace context auto-sends into the first project run', { timeout: T.xlong }, async ({ page }) => {
   const prompt = 'Create a project and immediately use the Home-staged context.';
   const projectId = 'home-autosend-context-project';
   const conversationId = 'conv-home-autosend-context';
@@ -1014,7 +1012,7 @@ test('[P1] home staged workspace context auto-sends into the first project run',
     .toBeNull();
 });
 
-test('[P2] home hero exposes the template picker, starter cards, blank project, and More shortcuts', async ({ page }) => {
+test('[P2] home hero exposes the template picker, starter cards, blank project, and More shortcuts', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   await expect(page.getByTestId('entry-star-badge')).toContainText('51.6K');
@@ -1037,7 +1035,7 @@ test('[P2] home hero exposes the template picker, starter cards, blank project, 
   }
 });
 
-test('[P0] empty home composer submits the active placeholder suggestion with template routing', async ({ page }) => {
+test('[P0] empty home composer submits the active placeholder suggestion with template routing', { timeout: T.xlong }, async ({ page }) => {
   await routeProjectCreates(page);
   await routeRunsAccepted(page);
   await gotoEntryHome(page);
@@ -1060,7 +1058,7 @@ test('[P0] empty home composer submits the active placeholder suggestion with te
   await expect(page).toHaveURL(/\/projects\//);
 });
 
-test('[P1] home session mode toggle switches Ask planning prompts away from design routing', async ({ page }) => {
+test('[P1] home session mode toggle switches Ask planning prompts away from design routing', { timeout: T.xlong }, async ({ page }) => {
   await routeProjectCreates(page);
   await routeRunsAccepted(page);
   await gotoEntryHome(page);
@@ -1105,7 +1103,7 @@ test('[P1] home session mode toggle switches Ask planning prompts away from desi
   expect(typeof designBody.pluginId).toBe('string');
 });
 
-test('[P0] home design-system picker carries explicit and cleared selections into project creation', async ({ page }) => {
+test('[P0] home design-system picker carries explicit and cleared selections into project creation', { timeout: T.xlong }, async ({ page }) => {
   await routeHomeDesignSystems(page);
   await routeProjectCreates(page);
   await routeRunsAccepted(page);
@@ -1136,7 +1134,7 @@ test('[P0] home design-system picker carries explicit and cleared selections int
   expect(clearedBody.designSystemId ?? null).toBeNull();
 });
 
-test('[P1] home Brand Kit chip opens design-system creation and starts brand extraction', async ({ page }) => {
+test('[P1] home Brand Kit chip opens design-system creation and starts brand extraction', { timeout: T.xlong }, async ({ page }) => {
   const brandRequests: Array<{ url?: string; locale?: string }> = [];
   await routeHomeDesignSystems(page);
   await routeProjectCreates(page);
@@ -1163,7 +1161,7 @@ test('[P1] home Brand Kit chip opens design-system creation and starts brand ext
   await expect(page.getByTestId('design-system-extraction-status')).toContainText(/Extracting design system|正在提取|正在擷取/i);
 });
 
-test('[P1] brand-backed design system previews as a Brand Kit and carries into project creation', async ({ page }) => {
+test('[P1] brand-backed design system previews as a Brand Kit and carries into project creation', { timeout: T.xlong }, async ({ page }) => {
   await routeHomeDesignSystems(page, { includeBrandKit: true });
   await routeProjectCreates(page);
   await routeRunsAccepted(page);
@@ -1193,7 +1191,7 @@ test('[P1] brand-backed design system previews as a Brand Kit and carries into p
   expect(body.designSystemId).toBe(BRAND_DESIGN_SYSTEM.id);
 });
 
-test('[P1] home template carousel scrolls horizontally without page overflow', async ({ page }) => {
+test('[P1] home template carousel scrolls horizontally without page overflow', { timeout: T.xlong }, async ({ page }) => {
   await page.setViewportSize({ width: 920, height: 820 });
   await gotoEntryHome(page);
 
@@ -1214,7 +1212,7 @@ test('[P1] home template carousel scrolls horizontally without page overflow', a
     .toBeGreaterThan(initial.scrollLeft);
 });
 
-test('[P1] first-run home template reveal opens from wheel gesture', async ({ page }) => {
+test('[P1] first-run home template reveal opens from wheel gesture', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const revealBody = page.locator('.home-templates-reveal__body');
@@ -1227,7 +1225,7 @@ test('[P1] first-run home template reveal opens from wheel gesture', async ({ pa
   await expect(page.getByTestId('entry-view-home').getByTestId('plugins-home-section')).toBeVisible();
 });
 
-test('[P1] blank project entry remains retryable after create failures', async ({ page }) => {
+test('[P1] blank project entry remains retryable after create failures', { timeout: T.xlong }, async ({ page }) => {
   await routeProjectCreates(page, { failFirstCreate: true });
   await gotoEntryHome(page);
 
@@ -1249,7 +1247,7 @@ test('[P1] blank project entry remains retryable after create failures', async (
   await expect(page).toHaveURL(/\/projects\/[^/]+$/);
 });
 
-test('[P2] home template picker supports no-results, clear, Escape, and outside dismissal', async ({ page }) => {
+test('[P2] home template picker supports no-results, clear, Escape, and outside dismissal', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   await page.getByTestId('home-hero-template-trigger').click();
@@ -1271,7 +1269,7 @@ test('[P2] home template picker supports no-results, clear, Escape, and outside 
   await expect(page.getByTestId('home-hero-template-menu')).toHaveCount(0);
 });
 
-test('[P2] zh-CN home smoke exposes the localized template, design system, working directory, and send entries', async ({ page }) => {
+test('[P2] zh-CN home smoke exposes the localized template, design system, working directory, and send entries', { timeout: T.xlong }, async ({ page }) => {
   await page.addInitScript(() => {
     window.localStorage.setItem('open-design:locale', 'zh-CN');
     window.localStorage.setItem('open-design:locale-source', 'manual');
@@ -1288,7 +1286,7 @@ test('[P2] zh-CN home smoke exposes the localized template, design system, worki
   await expect(page.getByTestId('home-hero-submit')).toContainText('发送');
 });
 
-test('[P1] home template picker selects a starter template and can clear it', async ({ page }) => {
+test('[P1] home template picker selects a starter template and can clear it', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   await page.getByTestId('home-hero-template-trigger').click();
@@ -1308,7 +1306,7 @@ test('[P1] home template picker selects a starter template and can clear it', as
   await expect(page.getByTestId('home-hero-template-trigger')).toContainText(/None|无|無/i);
 });
 
-test('[P1] first-run home keeps community templates collapsed until the hint is used', async ({ page }) => {
+test('[P1] first-run home keeps community templates collapsed until the hint is used', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const home = page.getByTestId('entry-view-home');
@@ -1329,7 +1327,7 @@ test('[P1] first-run home keeps community templates collapsed until the hint is 
   await expect(home.locator('article.plugins-home__card[data-plugin-id="example-live-artifact"]')).toBeVisible();
 });
 
-test('[P1] blank project entry creates an empty project without prompt or template metadata', async ({ page }) => {
+test('[P1] blank project entry creates an empty project without prompt or template metadata', { timeout: T.xlong }, async ({ page }) => {
   await page.route('**/api/projects', async (route) => {
     const request = route.request();
     if (request.method() === 'GET') {
@@ -1376,7 +1374,7 @@ test('[P1] blank project entry creates an empty project without prompt or templa
   expect(body.metadata?.kind ?? null).toBeNull();
 });
 
-test('[P1] home hero rail switches non-media modes without surfacing media-only footer options', async ({ page }) => {
+test('[P1] home hero rail switches non-media modes without surfacing media-only footer options', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   await expect(page.getByTestId('home-hero-type-tabs')).toBeVisible();
@@ -1401,7 +1399,7 @@ test('[P1] home hero rail switches non-media modes without surfacing media-only 
   await clearActiveChip(page);
 });
 
-test('[P1] home hero rail defers media settings for image, video, hyperframes, and audio', async ({ page }) => {
+test('[P1] home hero rail defers media settings for image, video, hyperframes, and audio', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   await expectChipSelection(page, 'image', 'Image');
@@ -1428,7 +1426,7 @@ test('[P1] home hero rail defers media settings for image, video, hyperframes, a
   await expect(page.getByTestId('home-hero-footer-option-duration')).toHaveCount(0);
 });
 
-test('[P1] home hero example presets update the composer input for prototype and live artifact', async ({ page }) => {
+test('[P1] home hero example presets update the composer input for prototype and live artifact', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const input = page.getByTestId('home-hero-input');
@@ -1448,7 +1446,7 @@ test('[P1] home hero example presets update the composer input for prototype and
   await expect(input).toHaveText('Create a live Notion dashboard artifact.');
 });
 
-test('[P1] home hero example preset Use button applies the template without relying on card click', async ({ page }) => {
+test('[P1] home hero example preset Use button applies the template without relying on card click', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const input = page.getByTestId('home-hero-input');
@@ -1464,7 +1462,7 @@ test('[P1] home hero example preset Use button applies the template without rely
   );
 });
 
-test('[P1] home hero example preset Copy creates a project from the template preview', async ({ page }) => {
+test('[P1] home hero example preset Copy creates a project from the template preview', { timeout: T.xlong }, async ({ page }) => {
   const projectId = 'home-preset-copy-project';
   const conversationId = 'conv-home-preset-copy';
   const duplicateRequests: Array<{ name?: string }> = [];
@@ -1532,7 +1530,7 @@ test('[P1] home hero example preset Copy creates a project from the template pre
   await expect(page).toHaveURL(new RegExp(`/projects/${projectId}`));
 });
 
-test('[P1] home hero example preset Copy failure keeps Home retryable', async ({ page }) => {
+test('[P1] home hero example preset Copy failure keeps Home retryable', { timeout: T.xlong }, async ({ page }) => {
   const duplicateRequests: Array<{ name?: string }> = [];
   const copyPlugin = homePresetCopyPlugin('example-web-prototype', 'Web Prototype');
 
@@ -1571,7 +1569,7 @@ test('[P1] home hero example preset Copy failure keeps Home retryable', async ({
   await expect(duplicateButton).toBeEnabled();
 });
 
-test('[P1] home hero preset inline Use and Duplicate actions work from the template card', async ({ page }) => {
+test('[P1] home hero preset inline Use and Duplicate actions work from the template card', { timeout: T.xlong }, async ({ page }) => {
   const duplicateRequests: Array<{ name?: string }> = [];
   await page.route('**/api/plugins/example-web-prototype/duplicate-project', async (route) => {
     duplicateRequests.push(route.request().postDataJSON() as { name?: string });
@@ -1637,7 +1635,7 @@ test('[P1] home hero preset inline Use and Duplicate actions work from the templ
   await expect(page).toHaveURL(/\/projects\/web-prototype-template-project/);
 });
 
-test('[P1] home hero deck example preset updates the composer input', async ({ page }) => {
+test('[P1] home hero deck example preset updates the composer input', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const input = page.getByTestId('home-hero-input');
@@ -1651,7 +1649,7 @@ test('[P1] home hero deck example preset updates the composer input', async ({ p
   );
 });
 
-test('[P1] home hero prompt example cards fill the composer for fallback modes', async ({ page }) => {
+test('[P1] home hero prompt example cards fill the composer for fallback modes', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const input = page.getByTestId('home-hero-input');
@@ -1667,7 +1665,7 @@ test('[P1] home hero prompt example cards fill the composer for fallback modes',
   await expect(input).toHaveText(exampleText ?? '');
 });
 
-test('[P2] clearing the selected hero template restores the rail and clears preset chrome', async ({ page }) => {
+test('[P2] clearing the selected hero template restores the rail and clears preset chrome', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   await page.getByTestId('home-hero-rail-prototype').click();
@@ -1685,7 +1683,7 @@ test('[P2] clearing the selected hero template restores the rail and clears pres
   await expect(page.getByTestId('home-hero-rail-live-artifact')).toBeVisible();
 });
 
-test('[P1] after clearing one mode, selecting another example updates the composer without leaking prior mode state', async ({ page }) => {
+test('[P1] after clearing one mode, selecting another example updates the composer without leaking prior mode state', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const input = page.getByTestId('home-hero-input');
@@ -1706,7 +1704,7 @@ test('[P1] after clearing one mode, selecting another example updates the compos
   await expect(input).toHaveText('Create a live Notion dashboard artifact.');
 });
 
-test('[P1] selecting another example updates the composer input', async ({ page }) => {
+test('[P1] selecting another example updates the composer input', { timeout: T.xlong }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const input = page.getByTestId('home-hero-input');

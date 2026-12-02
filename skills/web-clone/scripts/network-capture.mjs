@@ -1,8 +1,9 @@
 #!/usr/bin/env node
+import { setTimeout as delay } from "node:timers/promises";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { loadPlaywright, launchChromium } from "./lib/playwright-loader.mjs";
+import { launchChrome, openPage } from "./lib/chrome.mjs";
 
 function usage() {
   console.log(`Usage:
@@ -51,9 +52,8 @@ try {
   const fixturesDir = path.join(outDir, "fixtures");
   fs.mkdirSync(fixturesDir, { recursive: true });
 
-  const { chromium } = loadPlaywright();
-  const browser = await launchChromium(chromium);
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const browser = await launchChrome();
+  const page = await openPage(browser);
 
   const requests = [];
   const responses = [];
@@ -85,7 +85,7 @@ try {
 
     if (shouldSave(request.resourceType(), contentType)) {
       try {
-        const body = await response.body();
+        const body = await response.buffer();
         if (body.length <= args.maxBytes) {
           const file = path.join(fixturesDir, safeFixtureName(response.url(), contentType));
           fs.writeFileSync(file, body);
@@ -103,8 +103,8 @@ try {
   });
 
   await page.goto(args.url, { waitUntil: "domcontentloaded", timeout: 45000 });
-  await page.waitForLoadState("networkidle", { timeout: args.waitMs }).catch(() => {});
-  if (args.waitMs > 0) await page.waitForTimeout(args.waitMs);
+  await page.waitForNetworkIdle({ timeout: args.waitMs }).catch(() => {});
+  if (args.waitMs > 0) await delay(args.waitMs);
   await browser.close();
 
   const manifest = {

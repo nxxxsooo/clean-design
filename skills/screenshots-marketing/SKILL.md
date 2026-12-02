@@ -1,10 +1,10 @@
 ---
 name: screenshots-marketing
 description: |
-  Generate marketing screenshots with Playwright. Useful for landing-page hero shots, App Store screenshots, and changelog visuals.
+  Generate marketing screenshots with installed Google Chrome over CDP. Useful for landing-page hero shots, App Store screenshots, and changelog visuals.
 triggers:
   - "marketing screenshot"
-  - "playwright screenshot"
+  - "chrome screenshot"
   - "hero shot"
   - "app store screenshot"
 od:
@@ -19,7 +19,7 @@ od:
 
 ## What it does
 
-Generate marketing screenshots with Playwright. Useful for landing-page hero shots, App Store screenshots, and changelog visuals.
+Generate marketing screenshots with installed Google Chrome over CDP. Useful for landing-page hero shots, App Store screenshots, and changelog visuals.
 
 ## Source
 
@@ -28,15 +28,7 @@ Generate marketing screenshots with Playwright. Useful for landing-page hero sho
 
 ## How to use
 
-This catalogue entry advertises the skill in Clean Design so the agent
-discovers it during planning. To run the full upstream workflow with
-its original assets, scripts, and references, install the upstream
-bundle into your active agent's skills directory:
-
-```bash
-# Inspect the upstream README for exact paths
-open https://github.com/Shpigford/screenshots
-```
-
-Then ask the agent to invoke this skill by name (`screenshots-marketing`) or with
-one of the trigger phrases listed in this skill's frontmatter.
+Open the target in installed Google Chrome using an isolated headless profile.
+Use Chrome DevTools MCP or a CDP script to set the requested viewport, wait for
+fonts and images, and save the screenshot in the project. The upstream link is
+a reference for composition ideas.

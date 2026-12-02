@@ -18,12 +18,14 @@
 
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import { hyperframesPackageSpec, importPackagesOrBootstrap } from "./package-loader.mjs";
+import { configureInstalledChrome, importPackagesOrBootstrap } from "./package-loader.mjs";
+
+configureInstalledChrome();
 
 // Use the producer's file server — it auto-injects the HyperFrames runtime
 // and render-seek bridge, so raw authoring HTML works without a build step.
 const packages = await importPackagesOrBootstrap(["@hyperframes/producer", "sharp"], {
-  npmPackages: [hyperframesPackageSpec("@hyperframes/producer"), "sharp@0.34.5"],
+  npmPackages: ["@hyperframes/producer@0.10.8", "sharp@0.34.5"],
 });
 const sharp = packages.sharp.default;
 const {

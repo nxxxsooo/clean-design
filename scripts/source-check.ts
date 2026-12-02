@@ -14,7 +14,7 @@ const GENERATED_OR_RUNTIME_SEGMENTS = new Set([
   "coverage",
   "dist",
   "node_modules",
-  "playwright-report",
+  "cdp-report",
 ]);
 
 type SourceKind = "ts" | "js" | "style" | "test";

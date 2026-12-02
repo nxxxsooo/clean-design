@@ -1,11 +1,11 @@
-import { expect, test } from '@/playwright/suite';
-import { ensureRailOpen } from '@/playwright/rail';
+import { expect, test } from '@/cdp/suite';
+import { ensureRailOpen } from '@/cdp/rail';
 import {
   captureVisual,
   configureVisualPage,
   gotoVisualHome,
   waitForVisualFonts,
-} from '@/playwright/visual';
+} from '@/cdp/visual';
 
 test('[P2] captures the projects page surface', async ({ page }) => {
   await configureVisualPage(page);

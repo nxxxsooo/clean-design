@@ -461,7 +461,7 @@ describe('DesignBrowserPanel <webview> navigation', () => {
 
     expect(onRequestBrowserUsePrompt).toHaveBeenCalledTimes(1);
     const prompt = onRequestBrowserUsePrompt.mock.calls[0]?.[0] as string;
-    expect(prompt).toContain('@agent-browser');
+    expect(prompt).toContain('Use Chrome DevTools MCP or CDP against installed Google Chrome.');
     expect(prompt).toContain('Operation: extract_fonts');
     expect(prompt).toContain('- title: Example');
     expect(prompt).toContain('- url: https://example.com');

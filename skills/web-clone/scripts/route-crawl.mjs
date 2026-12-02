@@ -1,8 +1,9 @@
 #!/usr/bin/env node
+import { setTimeout as delay } from "node:timers/promises";
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { loadPlaywright, launchChromium } from "./lib/playwright-loader.mjs";
+import { launchChrome, openPage } from "./lib/chrome.mjs";
 
 function usage() {
   console.log(`Usage:
@@ -138,9 +139,8 @@ try {
   const screenshotsDir = path.join(outDir, "screenshots");
   fs.mkdirSync(screenshotsDir, { recursive: true });
 
-  const { chromium } = loadPlaywright();
-  const browser = await launchChromium(chromium);
-  const page = await browser.newPage({ viewport: { width: args.width, height: 900 }, deviceScaleFactor: 1 });
+  const browser = await launchChrome();
+  const page = await openPage(browser, args.width);
 
   const queue = [{ url: startUrl, depth: 0, from: "" }];
   const seen = new Set();
@@ -169,8 +169,8 @@ try {
 
     try {
       const response = await page.goto(current.url, { waitUntil: "domcontentloaded", timeout: 45000 });
-      await page.waitForLoadState("networkidle", { timeout: 6000 }).catch(() => {});
-      if (args.waitMs > 0) await page.waitForTimeout(args.waitMs);
+      await page.waitForNetworkIdle({ timeout: 6000 }).catch(() => {});
+      if (args.waitMs > 0) await delay(args.waitMs);
       const data = await collectPage(page);
       const screenshotName = routeFileName(current.url);
       const screenshotPath = path.join(screenshotsDir, screenshotName);

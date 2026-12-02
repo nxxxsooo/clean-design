@@ -1,4 +1,4 @@
-import { expect, test } from '@/playwright/suite';
+import { expect, test } from '@/cdp/suite';
 import {
   captureVisual,
   captureVisualTarget,
@@ -10,7 +10,7 @@ import {
   prepareVisualWorkspacePreview,
   openSettingsDetailsFromHeader,
   VISUAL_CLI_AGENTS,
-} from '@/playwright/visual';
+} from '@/cdp/visual';
 
 test('[P2] captures the project workspace surface', async ({ page }) => {
   await configureVisualPage(page);
@@ -34,8 +34,7 @@ test('[P2] captures the workspace staged contexts surface', async ({ page }) => 
   await captureVisual(page, 'visual-workspace-staged-contexts');
 });
 
-test('[P1] @critical captures CSS hotspot workspace, preview, and settings surfaces', async ({ page }) => {
-  test.setTimeout(90_000);
+test('[P1] @critical captures CSS hotspot workspace, preview, and settings surfaces', { timeout: 90_000 }, async ({ page }) => {
 
   await configureVisualPage(page);
   await gotoVisualHome(page);
@@ -71,7 +70,17 @@ test('[P2] captures the topbar execution switcher surface', async ({ page }) => 
 
 test('[P2] captures the topbar local CLI model dropdown surface', async ({ page }) => {
   await configureVisualPage(page, {
-    agents: VISUAL_CLI_AGENTS,
+    // The actual selector only shows search at eight choices. Keep this
+    // capture on the populated, searchable variant.
+    agents: VISUAL_CLI_AGENTS.map((agent) => agent.id === 'claude' ? {
+      ...agent,
+      models: [
+        ...agent.models,
+        { id: 'claude-opus-4-8', label: 'Claude Opus 4.8' },
+        { id: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6' },
+        { id: 'claude-haiku-4-5', label: 'Claude Haiku 4.5' },
+      ],
+    } : agent),
     config: {
       agentId: 'claude',
       agentModels: { claude: { model: 'default', reasoning: 'default' } },

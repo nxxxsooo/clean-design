@@ -6,7 +6,7 @@ Follow the root `AGENTS.md` first. This file only records module-level boundarie
 
 - `tools/dev` provides `@open-design/tools-dev` and the `tools-dev` bin. It is the only currently active local development lifecycle control plane.
 - `pnpm tools-dev` manages daemon -> web -> desktop.
-- `pnpm tools-dev run web` runs foreground daemon + web for the Playwright webServer flow.
+- `pnpm tools-dev run web` runs foreground daemon + web for the CDP webServer flow.
 - `pnpm tools-dev inspect desktop ...` inspects the desktop runtime through sidecar IPC.
 - `tools/pack` provides `@open-design/tools-pack` and the `tools-pack` bin. Clean Design uses its local Apple Silicon build, install, start, stop, logs, uninstall, cleanup, list, and reset commands.
 

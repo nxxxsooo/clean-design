@@ -394,7 +394,7 @@ describe('LexicalComposerInput', () => {
   // synthetic CompositionEvent / keyDown does not drive. The #2851 guard
   // itself (`if (editor.isComposing()) return false` at the top of every
   // KeyboardPlugin command) lives in source and must be confirmed against a
-  // real IME (Chinese pinyin) via Playwright / human verification — see
+  // real IME (Chinese pinyin) via Chrome CDP / human verification — see
   // blueprint risk R1. The plain-Enter test below covers the non-composing
   // branch of the same handler.
   it.skip('does NOT call onEnterSend when Enter fires during IME composition (#2851 guard)', () => {

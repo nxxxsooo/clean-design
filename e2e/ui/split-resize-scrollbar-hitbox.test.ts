@@ -1,7 +1,7 @@
-import { expect, test } from '@/playwright/suite';
-import { openNewProjectModal } from '@/playwright/rail';
-import type { Locator, Page } from '@playwright/test';
-import { applyStandardMocks } from '@/playwright/mock-factory';
+import { expect, test } from '@/cdp/suite';
+import { openNewProjectModal } from '@/cdp/rail';
+import type { Locator, Page } from '@/cdp/browser';
+import { applyStandardMocks } from '@/cdp/mock-factory';
 
 // Red spec for issue #548 (Plane): the split resize handle's extended hitbox
 // (`.split-resize-handle::before`) must never cross the handle's inline-start

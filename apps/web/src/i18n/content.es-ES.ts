@@ -19,12 +19,6 @@ export const ES_ES_SKILL_COPY: Record<string, { description?: string; examplePro
     examplePrompt:
       'Crea una secuencia editorial de HyperFrames de tres páginas en un estilo oscuro de alta costura: tipografía serif premium, acento magenta, transiciones de capítulo elegantes y grano cinematográfico. Mantén cada página por debajo de 3 segundos.',
   },
-  'agent-browser': {
-    description:
-      'CLI de automatización de navegador para agentes de IA. Úsalo cuando el usuario necesite inspeccionar,\nprobar o automatizar el comportamiento del navegador: navegar por páginas, rellenar formularios,\nhacer clic en botones, tomar capturas de pantalla, extraer datos de páginas, leer el contexto\nseleccionado de pestañas del navegador en Clean Design, probar aplicaciones web, hacer dogfooding de\nlas previsualizaciones de Clean Design, QA, búsqueda de errores o revisar la calidad de la aplicación. Prioriza las URL\nde previsualización locales de Clean Design salvo que el usuario pida explícitamente navegación externa.',
-    examplePrompt:
-      'CLI de automatización de navegador para agentes de IA.',
-  },
   'ai-music-album': {
     description:
       'Producción de álbumes musicales con IA de ciclo completo: concepto, redacción de letras, secuenciación de pistas y exportación. Útil para experimentos de álbumes independientes y bandas sonoras de marca.',
@@ -723,9 +717,9 @@ export const ES_ES_SKILL_COPY: Record<string, { description?: string; examplePro
   },
   'screenshots-marketing': {
     description:
-      'Genera capturas de pantalla de marketing con Playwright. Útil para imágenes hero de páginas de aterrizaje, capturas para la App Store y elementos visuales de registros de cambios.',
+      'Genera capturas de pantalla de marketing con Chrome CDP. Útil para imágenes hero de páginas de aterrizaje, capturas para la App Store y elementos visuales de registros de cambios.',
     examplePrompt:
-      'Genera capturas de pantalla de marketing con Playwright.',
+      'Genera capturas de pantalla de marketing con Chrome CDP.',
   },
   'shadcn-ui': {
     description:

@@ -1,13 +1,11 @@
-import { expect, test } from '@/playwright/suite';
-import { ensureRailOpen } from '@/playwright/rail';
-import { routeAgents } from '@/playwright/mock-factory';
-import type { Page } from '@playwright/test';
+import { expect, test } from '@/cdp/suite';
+import { ensureRailOpen } from '@/cdp/rail';
+import { routeAgents } from '@/cdp/mock-factory';
+import type { Page } from '@/cdp/browser';
 
 const STORAGE_KEY = 'clean-design:config';
 const LOCAL_CLI_LABEL = /Local CLI|本机 CLI|本地 CLI/i;
 const OPEN_SETTINGS_LABEL = /Open settings|打开设置|開啟設定/i;
-
-test.describe.configure({ timeout: 30_000 });
 
 async function waitForLoadingToClear(page: Page) {
   await expect(page.getByText('Loading Open Design…')).toHaveCount(0, { timeout: 15_000 });
@@ -91,7 +89,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('[P2] home topbar shows the local execution controls', async ({ page }) => {
+test('[P2] home topbar shows the local execution controls', { timeout: 30_000 }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const topbar = page.locator('.entry-main__topbar');
@@ -102,7 +100,7 @@ test('[P2] home topbar shows the local execution controls', async ({ page }) => 
   await expect(page.getByRole('button', { name: OPEN_SETTINGS_LABEL })).toBeVisible();
 });
 
-test('[P1] home topbar execution pill reflects the selected Local CLI agent and opens the switcher', async ({ page }) => {
+test('[P1] home topbar execution pill reflects the selected Local CLI agent and opens the switcher', { timeout: 30_000 }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const pill = page.getByTestId('inline-model-switcher-chip');
@@ -123,7 +121,7 @@ test('[P1] home topbar execution pill reflects the selected Local CLI agent and 
   await expect(popover.getByRole('radio', { name: /Codex CLI/i })).toBeVisible();
 });
 
-test('[P2] home topbar Use everywhere navigates to Integrations with the tab selected', async ({ page }) => {
+test('[P2] home topbar Use everywhere navigates to Integrations with the tab selected', { timeout: 30_000 }, async ({ page }) => {
   await gotoEntryHome(page);
 
   await page.getByTestId('entry-use-everywhere-button').click();
@@ -134,7 +132,7 @@ test('[P2] home topbar Use everywhere navigates to Integrations with the tab sel
   );
 });
 
-test('[P1] home topbar settings menu opens settings and closes the execution popover', async ({ page }) => {
+test('[P1] home topbar settings menu opens settings and closes the execution popover', { timeout: 30_000 }, async ({ page }) => {
   await gotoEntryHome(page);
 
   const pill = page.getByTestId('inline-model-switcher-chip');
@@ -154,7 +152,7 @@ test('[P1] home topbar settings menu opens settings and closes the execution pop
   await expect(page.getByTestId('entry-settings-menu')).toHaveCount(0);
 });
 
-test('[P2] returning from another entry view via the home nav reaches the home hero', async ({ page }) => {
+test('[P2] returning from another entry view via the home nav reaches the home hero', { timeout: 30_000 }, async ({ page }) => {
   await gotoEntryHome(page);
 
   await page.getByTestId('entry-use-everywhere-button').click();

@@ -19,12 +19,6 @@ export const ID_SKILL_COPY: Record<string, { description?: string; examplePrompt
     examplePrompt:
       'Buat urutan editorial HyperFrames tiga halaman dengan gaya haute couture gelap: tipografi serif premium, aksen magenta, transisi bab yang elegan, dan grain sinematik. Jaga setiap halaman tetap di bawah 3 detik.',
   },
-  'agent-browser': {
-    description:
-      'CLI otomasi browser untuk AI agent. Gunakan saat pengguna perlu memeriksa,\nmenguji, atau mengotomatiskan perilaku browser: menavigasi halaman, mengisi formulir,\nmengeklik tombol, mengambil tangkapan layar, mengekstrak data halaman, membaca konteks tab browser\nClean Design yang dipilih, menguji aplikasi web, dogfooding pratinjau\nClean Design, QA, perburuan bug, atau meninjau kualitas aplikasi. Utamakan URL pratinjau\nClean Design lokal kecuali pengguna secara eksplisit meminta penjelajahan eksternal.',
-    examplePrompt:
-      'CLI otomasi browser untuk AI agent.',
-  },
   'ai-music-album': {
     description:
       'Produksi album musik AI siklus penuh — konsep, penyusunan lirik, pengurutan trek, dan ekspor. Berguna untuk eksperimen album indie dan soundtrack brand.',
@@ -723,9 +717,9 @@ export const ID_SKILL_COPY: Record<string, { description?: string; examplePrompt
   },
   'screenshots-marketing': {
     description:
-      'Hasilkan tangkapan layar pemasaran dengan Playwright. Berguna untuk hero shot landing page, tangkapan layar App Store, dan visual changelog.',
+      'Hasilkan tangkapan layar pemasaran dengan Chrome CDP. Berguna untuk hero shot landing page, tangkapan layar App Store, dan visual changelog.',
     examplePrompt:
-      'Hasilkan tangkapan layar pemasaran dengan Playwright.',
+      'Hasilkan tangkapan layar pemasaran dengan Chrome CDP.',
   },
   'shadcn-ui': {
     description:
